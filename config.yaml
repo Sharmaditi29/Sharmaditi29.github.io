@@ -3,6 +3,9 @@ languageCode: en-us
 title: Aditi Sharma | Researcher & Artist
 theme: hugo-refresh
 timeout: 180000
+# static-lowercase holds pages served under /experiments/ (web addresses are case-sensitive, and /Experiments/ already exists).
+# It is separate because a Mac cannot keep both spellings in one folder.
+staticDir: ["static", "static-lowercase"]
 # theme: ../..
 
 #########################################
