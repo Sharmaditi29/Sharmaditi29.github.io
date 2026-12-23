@@ -16,7 +16,7 @@
 <div id="compass" aria-hidden="true" hidden></div>
 <header>
   <nav id="nav" aria-label="Sections">
-    <a href="#tour" data-i="tour"><span>Guided</span></a><a href="#lab" data-i="lab"><span>Lab</span></a><a href="#story" data-i="story"><span>Story</span></a><a href="#experiments" data-i="experiments"><span>Experiments</span></a><a href="#facility" data-i="facility"><span>Core facility</span></a>
+    <a href="#seat" data-i="ride"><span>Ride</span></a><a href="#tour" data-i="tour"><span>Adventure</span></a><a href="#lab" data-i="lab"><span>Lab</span></a><a href="#story" data-i="story"><span>Story</span></a><a href="#experiments" data-i="experiments"><span>Experiments</span></a><a href="#facility" data-i="facility"><span>Core facility</span></a>
   </nav>
   <div id="sys">
     <button id="h-walk" data-i="walk" aria-label="Walk" title="Walk"></button><button id="h-snd" data-i="mute" aria-label="Sound off" title="Sound off"></button><button id="h-hide" data-i="hide" aria-label="Hide controls" title="Hide controls"></button><button id="h-full" data-i="full" aria-label="Full screen" title="Full screen"></button>
@@ -28,7 +28,7 @@
   <button id="r-play" data-i="pause" aria-label="Pause" title="Pause"></button>
   <div id="r-track"><input id="r-pos" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position along the ion path"><div id="r-segs"></div></div>
   <button id="r-speed" data-i="speed" aria-label="Speed"><span>1×</span></button>
-  <div id="r-view" role="group" aria-label="View"><button data-v="chase" data-i="beside" aria-pressed="true" aria-label="Beside the ion" title="Beside the ion"></button><button data-v="eye" data-i="eye" aria-pressed="false" aria-label="Ion’s eye view" title="Ion’s eye view"></button><button data-v="wide" data-i="wide" aria-pressed="false" aria-label="Wide view" title="Wide view"></button></div>
+  <div id="r-view" role="group" aria-label="View"><button data-v="seat" data-i="seat" aria-pressed="true" aria-label="On the amino acid" title="On the amino acid"></button><button data-v="chase" data-i="beside" aria-pressed="false" aria-label="Beside the ion" title="Beside the ion"></button><button data-v="eye" data-i="eye" aria-pressed="false" aria-label="Ion’s eye view" title="Ion’s eye view"></button><button data-v="wide" data-i="wide" aria-pressed="false" aria-label="Wide view" title="Wide view"></button></div>
 </section>
 <div id="stick" aria-label="Move"><button data-k="w" data-i="ride" aria-label="Forward">Forward</button><button data-k="s" aria-label="Back">Back</button></div>
 <div id="hint"></div>
@@ -47,8 +47,8 @@
 <div id="t-fade" aria-hidden="true"></div>
 <div id="title">
   <h1>Ride the ion</h1>
-  <p>Step inside five real mass spectrometers, shrink to the size of a peptide, and find out how a machine weighs a molecule.</p>
-  <div class="row"><button class="hot" id="t-go" disabled>Start the guided adventure</button><button id="t-win" disabled>Explore on your own</button></div>
+  <p>Sit on an amino acid and travel through five real mass spectrometers. Look around, listen, and see how a machine weighs a molecule.</p>
+  <div class="row"><button class="hot" id="t-seat" disabled>Take a seat on the amino acid</button><button id="t-go" disabled>Play the adventure</button><button id="t-win" disabled>Explore on your own</button></div>
   <p id="boot" role="status">Building the laboratory…</p>
 </div>
 <div id="tip" hidden></div>
@@ -72,6 +72,7 @@ addEventListener('error', e => { const b = document.getElementById('boot'); if (
 <script src="js/experiments.js"></script>
 <script src="js/facility.js"></script>
 <script src="js/tour.js"></script>
+<script src="js/seat.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

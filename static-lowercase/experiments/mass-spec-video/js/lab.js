@@ -46,16 +46,18 @@ L.open = (id, secs = 2.4) => { const I = L.byId[id]; L.cur = I; L.sel = null; L.
 L.pick = (i, secs = 1.8) => { const I = L.cur, p = I.parts[i]; L.sel = p; L.mode = 'explore'; solo(null); rig.lock = false; const v = p.view, t = p.at.clone(); t.y -= Math.min(1.6, v.dist * .08); L.see(I, p); rig.go({t:world(I, t), yaw:I.rot + v.yaw, pitch:v.pitch, dist:v.dist}, secs); };
 
 // ---------- ride ----------
-const R = L.ride = {on:false, t:0, play:true, speed:1, view:'chase', seg:null, from:0, to:1e9, loop:false};
+const R = L.ride = {on:false, t:0, play:true, speed:1, view:'seat', user:1, seg:null, from:0, to:1e9, loop:false};
 let pep = null, tail = null, bond = 4, prevPos = V(), head = V(1, 0, 0);
 L.setPeptide = (seq, z) => { if (pep) lab.remove(pep.g); const g = MS.peptide(seq); g.charge(z); const s = .36 / Math.max(26, g.span); g.scale.setScalar(s); const w = new THREE.Group(); w.add(g); w.add(halo(HUE.target, .5, .26)); w.visible = false; lab.add(w); pep = {g:w, m:g, seq, z}; const f = ph.msms(seq, z, 28).peaks.filter(p => p.type === 'y').sort((a, b) => b.i - a.i)[0]; bond = f ? f.bond : 1; L.pep = pep; L.bond = bond; };
 R.start = (id, from = 0, to = 1e9, o = {}) => { const I = L.byId[id]; if (L.cur !== I) L.open(id, 0); L.mode = 'ride'; Object.assign(R, {on:true, t:from, from, to:Math.min(to, I.T), play:true, seg:null, loop:false, done:false, view:R.view, ...o}); rig.lock = true; rig.bound = null; rig.minD = .5; rig.maxD = 60; rig.floor = undefined; solo(null); pep.g.visible = true; tail = null; prevPos.set(0, 0, 0); R.fresh = true; };
-R.stop = () => { R.on = false; rig.lock = false; if (pep) pep.g.visible = false; };
+R.stop = () => { MS.seat?.leave(); R.on = false; rig.lock = false; if (pep) pep.g.visible = false; };
 const me = {sp:1, ph:.7, ph2:2.1, amp:.45, die:9, ride:true, v:1, k:1, fk:.5};
 R.step = dt => {
+  const oy = rig.G.yaw, op = rig.G.pitch;
   const I = L.cur, F = I.flow; if (R.play) { R.t += dt * R.speed; if (R.t >= R.to) { if (R.loop) R.t = R.from; else { R.t = R.to - .001; R.play = false; if (!R.done) { R.done = true; R.onEnd?.(); } } } }
   const p = V(), r = F.at(R.t, me, p, I.clock), s = r.s; p.copy(world(I, p));
   if (s !== R.seg) { R.seg = s; s.bore ??= {funnel:2, guide:1, quad:1, q1:1, q3:1, qjet:1, irm:1, processor:1, icd:1, cell:1}[s.part] || (s.part === 'trap' ? 2 : 0); if (s.part === 'irm') s.bore = 2; const c = s.cam, big = R.view === 'wide' ? (s.race ? 2.4 : 2.6) : s.race ? (I.id === 'astral' ? 1.1 : 2.3) : .55; rig.G.dist = c.dist * big; if (!R.fresh) { rig.G.yaw = rig.yaw + ((I.rot + c.yaw - rig.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; } else rig.G.yaw = rig.yaw = I.rot + c.yaw; rig.G.pitch = c.pitch; if (R.fresh) { rig.dist = rig.G.dist * 3; rig.pitch = c.pitch; } R.onSeg?.(s); }
+  if (R.view === 'seat') { prevPos.copy(p); R.fresh = false; if (MS.seat.on) { rig.G.yaw = oy; rig.G.pitch = op; } MS.seat.frame(I, s, dt); return; }
   const d = p.clone().sub(prevPos); if (!R.fresh && d.lengthSq() > 1e-9) head.lerp(d.normalize(), 1 - Math.exp(-dt * 5)); prevPos.copy(p);
   pep.g.position.copy(p); const m = pep.m; m.rotation.x += dt * .7; m.rotation.z = Math.sin(R.t * .6) * .5; m.rotation.y += dt * .35;
   const cut = I.path.find(q => q.frag), ct = cut.t0 + cut.d * cut.frag, since = R.t - ct; // break the backbone in the cell
