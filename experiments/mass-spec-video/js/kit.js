@@ -122,7 +122,7 @@ const rig = {
   put(t, yaw, pitch, dist) { this.tw = null; this.G.t.copy(t); this.G.yaw = yaw; this.G.pitch = pitch; this.G.dist = dist; },
   touch() { if (this.tw) { Object.assign(this.G, {yaw:this.yaw, pitch:this.pitch, dist:this.dist}); this.G.t.copy(this.t); this.tw = null; } this.onUser?.(); },
   step(dt) {
-    const g = this.G; this.pl += (this.padL - this.pl) * (1 - Math.exp(-dt * 5)); this.pb += (this.padB - this.pb) * (1 - Math.exp(-dt * 5)); { const f = this.fp ? 64 : this.lock ? 52 : 42; camera.fov += (f - camera.fov) * (1 - Math.exp(-dt * 3)); }
+    const g = this.G; this.pl += (this.padL - this.pl) * (1 - Math.exp(-dt * 5)); this.pb += (this.padB - this.pb) * (1 - Math.exp(-dt * 5)); { const f = this.fp ? 64 + (this.fp.fov || 0) : this.lock ? 52 : 42; camera.fov += (f - camera.fov) * (1 - Math.exp(-dt * 3)); }
     if (this.fp) this.fp.step(dt); else
     if (this.tw) { const w = this.tw; w.s = Math.min(1, w.s + dt / w.secs); const e = ease(w.s), a = w.from, b = w.to; g.t.lerpVectors(a.t, b.t, e); g.yaw = mix(a.yaw, b.yaw, e); g.pitch = mix(a.pitch, b.pitch, e); g.dist = Math.exp(mix(Math.log(a.dist), Math.log(b.dist), e)); this.t.copy(g.t); this.yaw = g.yaw; this.pitch = g.pitch; this.dist = g.dist; if (w.s >= 1) this.tw = null; }
     else {
@@ -142,7 +142,7 @@ const rig = {
 { // pointer, wheel, keys
   const pts = new Map(); let last = 0;
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); rig.moved = 0; });
-  canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; rig.moved += Math.abs(dx) + Math.abs(dy); if (rig.moved < 4) return; rig.touch(); if (document.pointerLockElement) return; const g = rig.G;
+  canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; rig.moved += Math.abs(dx) + Math.abs(dy); if (rig.moved < 4) return; rig.touch(); if (document.pointerLockElement || rig.grab) return; const g = rig.G;
     if (pts.size === 1 && e.buttons !== 2 && !e.shiftKey) { g.yaw -= dx * .006; g.pitch = clamp(g.pitch + dy * .005, -1.35, 1.5); }
     else { const s = rig.dist / innerHeight * .8 / Math.max(1, pts.size); if (!rig.lock) g.t.add(V(-dx * s * Math.cos(rig.yaw), dy * s, dx * s * Math.sin(rig.yaw))); }
     p[0] = e.clientX; p[1] = e.clientY; if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) zoom(last / d); last = d; } });

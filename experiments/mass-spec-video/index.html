@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ride the ion</title>
-<meta name="description" content="Interactive 3D virtual laboratory for learning mass spectrometry. Walk among five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid), ride with a peptide through each one, run physics experiments, sequence peptides and take on lab clients. Full-screen, game-style view with floating icons, first-person walking and sound. Dark petrol lab with gold and steel electrodes. Also: mass spec simulator, proteomics game, virtual lab.">
+<meta name="description" content="Interactive 3D virtual laboratory for learning mass spectrometry, with a guided first-person adventure and voice-over. Walk among five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid), ride with a peptide through each one, run physics experiments, sequence peptides and take on lab clients. Full-screen, game-style view with floating icons, first-person walking and sound. Dark petrol lab with gold and steel electrodes. Also: mass spec simulator, proteomics game, virtual lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
 <div id="compass" aria-hidden="true" hidden></div>
 <header>
   <nav id="nav" aria-label="Sections">
-    <a href="#lab" data-i="lab"><span>Lab</span></a><a href="#story" data-i="story"><span>Story</span></a><a href="#experiments" data-i="experiments"><span>Experiments</span></a><a href="#facility" data-i="facility"><span>Core facility</span></a>
+    <a href="#tour" data-i="tour"><span>Guided</span></a><a href="#lab" data-i="lab"><span>Lab</span></a><a href="#story" data-i="story"><span>Story</span></a><a href="#experiments" data-i="experiments"><span>Experiments</span></a><a href="#facility" data-i="facility"><span>Core facility</span></a>
   </nav>
   <div id="sys">
     <button id="h-walk" data-i="walk" aria-label="Walk" title="Walk"></button><button id="h-snd" data-i="mute" aria-label="Sound off" title="Sound off"></button><button id="h-hide" data-i="hide" aria-label="Hide controls" title="Hide controls"></button><button id="h-full" data-i="full" aria-label="Full screen" title="Full screen"></button>
@@ -34,10 +34,21 @@
 <div id="hint"></div>
 <div id="card" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
+<section id="tour" hidden aria-label="Guided adventure">
+  <div id="t-top"><div id="t-pips" role="toolbar" aria-label="Stages"></div><div id="t-sc" title="Sparks"><i></i><b id="t-score">0</b></div></div>
+  <div id="t-task" hidden><i id="t-ico"></i><div><b id="t-do" role="status"></b><u><s id="t-bar"></s></u></div></div>
+  <div id="t-word" hidden></div>
+  <button id="t-mark" hidden aria-label="Walk to the goal"><i></i><span id="t-dist"></span></button>
+  <canvas id="t-plot" hidden role="img" aria-label="Signal so far"></canvas>
+  <div id="t-cap"><b>Spark</b><p id="t-say" aria-live="polite"></p></div>
+  <div id="t-ctl"><button id="t-voice" data-i="talk" aria-label="Voice on"></button><button id="t-rep" data-i="again" aria-label="Say that again" title="Say that again"></button><button id="t-skip" data-i="skip" aria-label="Skip this stage" title="Skip this stage"></button><button id="t-quit">Leave</button></div>
+  <div id="t-end" hidden><h2>You named a molecule</h2><p>Human serum albumin, found by its fragments. <b id="t-res"></b></p><div class="row"><button class="hot" id="t-again">Play again</button><button id="t-lab">Explore the lab</button><button id="t-ex">Try the experiments</button></div></div>
+</section>
+<div id="t-fade" aria-hidden="true"></div>
 <div id="title">
   <h1>Ride the ion</h1>
   <p>Step inside five real mass spectrometers, shrink to the size of a peptide, and find out how a machine weighs a molecule.</p>
-  <div class="row"><button class="hot" id="t-go" disabled>Enter full screen</button><button id="t-win" disabled>Enter in this window</button></div>
+  <div class="row"><button class="hot" id="t-go" disabled>Start the guided adventure</button><button id="t-win" disabled>Explore on your own</button></div>
   <p id="boot" role="status">Building the laboratory…</p>
 </div>
 <div id="tip" hidden></div>
@@ -60,6 +71,7 @@ addEventListener('error', e => { const b = document.getElementById('boot'); if (
 <script src="js/story.js"></script>
 <script src="js/experiments.js"></script>
 <script src="js/facility.js"></script>
+<script src="js/tour.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

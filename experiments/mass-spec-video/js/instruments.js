@@ -49,6 +49,7 @@ function orbitrap(b, x, y, s = 1, up = 1) {
   b.add(G.lathe(inner.map(p => [p[0] * s, p[1] * s])), M.gold, x, y, 0); b.add(G.rod(.15 * s, 3.4 * s), M.gold, x, y, 0);
   for (const k of [1, -1]) { const g = G.lathe(k > 0 ? prof : prof.map(p => [p[0], -p[1]]).reverse(), a0, a); b.add(g, M.steel, x, y, 0); b.add(G.ring(.86 * s, .2 * s, .16 * s, a0, a), M.ceramic, x + k * 1.12 * s, y, 0); }
 }
+MS.orbitrapBin = orbitrap;
 const slotX = -.42;
 const orbitFn = (cx, cy, from) => { const p = V(); return (u, i, o, t) => { const w = 2.6 * (i.k || 1), r = .75, zz = .42 * Math.cos(w * t), a = ph.orbSpin(.0075) * w * t + i.ph; o.set(cx + zz, cy + r * Math.cos(a), r * Math.sin(a)); const k = clamp(u / .06, 0, 1); if (k < 1) o.lerp(p.set(...from), 1 - ease(k)); return true; }; };
 const orbInfo = {name:'Orbitrap analyzer', what:'Ions circle a spindle and swing along it, like a ball rolling in a curved groove. The swing rate depends only on m/z.', how:'Each half of the outer shell picks up a tiny image current as ions swing by. A Fourier transform turns that hum into a mass spectrum. No ion ever hits a detector.', spec:[['Spindle radius', '5 mm', 'pub'], ['Outer shell radius', '10 mm', 'pub'], ['Spindle voltage', '4 kV', 'pub'], ['Swing rate at m/z 200', `${Math.round(ph.orbF(200) / 1e3)} kHz, calculated`, 'est'], ['Resolving power', '480,000 at m/z 200', 'pub'], ['Pressure', '≈ 10⁻¹⁰ mbar', 'typ']]};
