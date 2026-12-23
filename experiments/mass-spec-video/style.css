@@ -122,6 +122,14 @@ body.walking[data-ui=cap] #scrim{background:linear-gradient(0deg,rgba(3,19,22,.8
 .locked.touring #reticle{display:block}.locked.touring.hot #reticle::before{opacity:1;border-color:var(--gold);scale:1.35}.locked.touring.hot #reticle::after{background:var(--gold)}.steer.locked #reticle{display:none}
 .touring:not(.walk0) #stick{display:none}.touring.touch.walk0 #stick{display:grid;bottom:calc(6vh + 150px)}
 .clean #tour{visibility:hidden}
+/* passenger seat */
+#seats{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:12px}#seats[hidden]{display:none}#seats span{color:var(--dim);margin-right:6px}#seats button{min-width:34px;min-height:36px;padding:0 8px;font:600 17px/1 var(--head)}#seats button[aria-pressed=true]:not(#sv){background:var(--gold);border-color:var(--gold);color:#10262a}#seats #sv{margin-left:8px;font:500 14px/1 Barlow,sans-serif;display:inline-flex;gap:7px;align-items:center;padding:0 12px}
+body.seat[data-ui] #scrim{display:none}
+body.seat[data-ui=cap] #panel{left:0;right:0;margin:0 auto;top:auto;bottom:118px;width:fit-content;max-width:min(760px,calc(100vw - 32px));max-height:none;padding:12px 26px 14px;text-align:center;background:rgba(2,14,17,.72);overflow:visible}
+.seat #panel h2{font-size:18px;margin:0;color:var(--gold)}.seat #rt{font-size:clamp(18px,1.6vw,23px);line-height:1.34;font-weight:500;margin:4px 0 0;text-wrap:balance;text-shadow:0 1px 8px #000}
+.seat #bk{position:fixed;left:26px;top:86px;translate:none}
+.seat #panel aside{position:fixed;right:26px;left:auto;top:84px;bottom:auto;width:190px;padding:12px 16px;text-align:left;background:rgba(2,14,17,.55)}.seat aside .read{display:grid;grid-template-columns:1fr;gap:7px;font-size:14px}.seat aside .read b{font-size:18px}
+.seat #seats{position:fixed;left:26px;top:50%;translate:0 -50%;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;margin:0;gap:3px}.touring.seat #card,.seat #card{top:38%;bottom:auto;left:0;right:0;margin:0 auto;width:fit-content;text-align:center}.idle.seat #seats,.idle.seat #bk{opacity:0}.seat #seats,.seat #bk{transition:opacity .6s}.seat #seats[hidden]{display:none}.seat #seats #sv{margin:10px 0 0}
 /* fades */
 header,#strip,#ride,#hint,#compass,#panel,#scrim,aside,#tags{transition:opacity .6s}
 .idle header,.idle #strip,.idle #hint,.idle #compass,.idle #ride{opacity:0}.idle #gl{cursor:none}
@@ -150,4 +158,5 @@ details{margin-top:18px}summary{cursor:pointer;min-height:32px;color:var(--dim)}
 }
 @media(max-width:860px){#t-top{left:6px;top:8px;gap:8px}#t-pips button{width:34px}#t-pips button::before{inset:12px 7px}#t-pips svg{width:12px;height:12px}#t-sc{font-size:18px}.touring #sys{position:fixed;right:8px;top:56px;flex-direction:column}#t-task{top:62px;left:12px;right:64px;translate:none;max-width:none;padding:10px 14px}#t-do{font-size:18px}#t-cap{bottom:72px;padding:10px 14px}#t-cap p{font-size:18px}#t-ctl{right:12px;bottom:14px}#t-plot{left:12px;bottom:auto;top:152px;width:190px;height:100px}#t-word{top:140px;left:12px;right:64px;translate:none;gap:3px}#t-word b{flex:1;width:auto;height:36px;font-size:19px}#t-end{padding:22px 20px}}
 @media(prefers-reduced-motion:reduce){#t-mark i,#t-task.new{animation:none}}
+@media(max-width:860px){body.seat[data-ui=cap] #panel{bottom:112px;padding:10px 14px}.seat #panel aside{display:none}.seat #bk{left:12px;top:64px}.seat #seats{left:10px}.seat #seats span{display:none}.seat #seats button{min-width:30px;min-height:30px;font-size:15px}.seat #seats #sv{font-size:0;gap:0;padding:0 7px}}
 @media(max-width:480px){#sys #h-hide{display:none}}

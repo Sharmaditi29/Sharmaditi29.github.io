@@ -135,7 +135,7 @@ const rig = {
     { const b = this.stage === 'bench' && !this.haze, k = this.haze ? clamp((this.dist - 7) / 55, 0, 1) : 1, e = k * k; scene.fog.near = b ? this.dist * .85 : mix(this.dist * 1.12, 400, e); scene.fog.far = b ? this.dist * 3.2 : mix(this.dist * 1.12 + 5 + this.dist * 2.1, 1500, e); M.shell.opacity = .12 * clamp(this.dist / 45, .12, 1); }
     if (!this.fp) { const c = Math.cos(this.pitch); camera.position.set(this.t.x + Math.sin(this.yaw) * c * this.dist, this.t.y + Math.sin(this.pitch) * this.dist, this.t.z + Math.cos(this.yaw) * c * this.dist);
     if (this.floor !== undefined) camera.position.y = Math.max(this.floor, camera.position.y); }
-    camera.lookAt(this.t); camera.near = clamp(this.dist * .015, .008, 4); camera.far = Math.max(60, this.dist * 12 + 2200);
+    camera.lookAt(this.t); camera.near = this.fp?.near || clamp(this.dist * .015, .008, 4); camera.far = Math.max(60, this.dist * 12 + 2200);
     const W = innerWidth, H = innerHeight; camera.aspect = W / H; camera.setViewOffset(W, H, this.fp ? 0 : -this.pl / 2, this.fp ? 0 : this.pb / 2, W, H); camera.updateProjectionMatrix();
   }
 };
