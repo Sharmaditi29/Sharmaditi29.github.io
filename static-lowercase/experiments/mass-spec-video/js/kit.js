@@ -1,7 +1,7 @@
 // Three.js helpers: renderer, materials, camera rig, ion swarms, small plots.
 {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const HUE = {light:'#1fae9a', target:'#ea5535', heavy:'#b06be0', ink:'#f4efe4', dim:'#9fb8b6', line:'#2c5a60', ground:'#0b3036', gold:'#dcae55'};
+const HUE = {light:'#1fae9a', target:'#ea5535', heavy:'#b06be0', ink:'#fbf5e8', dim:'#c3ccb8', line:'#566b58', ground:'#1d2c23', gold:'#dcae55'};
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 
@@ -10,32 +10,40 @@ THREE.ColorManagement.legacyMode = false; // hex colours are sRGB
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
 renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#082a30'); scene.fog = new THREE.Fog('#082a30', 400, 1500);
+const scene = new THREE.Scene(); const DEEP = new THREE.Color('#15251e'), DAY = new THREE.Color('#e6ead2'); scene.background = DEEP.clone(); scene.fog = new THREE.Fog('#15251e', 400, 1500);
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
 const root = name => { const g = new THREE.Group(); g.name = name; g.visible = false; scene.add(g); return g; };
 
 { // a softbox studio, only used for reflections
   const s = new THREE.Scene(), box = (w, h, d, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)})); m.position.set(x, y, z); s.add(m); };
-  const room = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({color:'#12383d', side:THREE.BackSide})); s.add(room);
-  box(12, .1, 2, 0, 5.8, -3, '#fff6e6', 7); box(12, .1, 1.4, 0, 5.8, 3, '#fff6e6', 6); box(.1, 7, 3, -9.8, 1, 2, '#d5f3ee', 3); box(.1, 7, 2, 9.8, 1, -4, '#ffd9bd', 3.4); box(8, 2, .1, 2, 1, 9.8, '#fff', 1.6); box(20, .1, 20, 0, -5.9, 0, '#0a2024', 1);
+  const room = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({color:'#5d4a35', side:THREE.BackSide})); s.add(room);
+  box(12, .1, 2, 0, 5.8, -3, '#fff6e6', 7); box(12, .1, 1.4, 0, 5.8, 3, '#fff6e6', 6); box(.1, 7, 3, -9.8, 1, 2, '#dcefd2', 3); box(.1, 7, 2, 9.8, 1, -4, '#ffd9bd', 3.4); box(8, 2, .1, 2, 1, 9.8, '#fff', 1.6); box(20, .1, 20, 0, -5.9, 0, '#4a3522', 1);
   const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, .03).texture; p.dispose();
 }
 const sun = new THREE.DirectionalLight('#fff1dc', 1.5); sun.position.set(120, 320, 260); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .25; scene.add(sun, sun.target);
 const lamps = [0].map(() => { const l = new THREE.PointLight('#ffeacc', 0, 170, 1.4); scene.add(l); return l; });
-const aim = (x, y, z, r, k = 1.5) => { sun.intensity = k; sun.target.position.set(x, y, z); sun.position.set(x + r * .5, y + r * 1.5, z + r * 1.15); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = r * .2; c.far = r * 5; c.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; };
-scene.add(new THREE.HemisphereLight('#d8f0ea', '#0a2a2e', .35));
+const aim = (x, y, z, r, k = 1.5, side = false) => { sun.intensity = k; sun.target.position.set(x, y, z); side ? sun.position.set(x + r * 2, y + r * 1.75, z + r * .75) : sun.position.set(x + r * .5, y + r * 1.5, z + r * 1.15); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = r * .2; c.far = r * 5; c.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; };
+const hemi = new THREE.HemisphereLight('#f3f0dc', '#3a2c1e', .35); scene.add(hemi);
 
 const std = (color, metalness, roughness, x = {}) => new THREE.MeshStandardMaterial({color, metalness, roughness, ...x});
 const M = {
   steel:std('#c3c9c8', 1, .27), brushed:std('#9ba5a5', 1, .45), gold:std('#dda948', 1, .25), copper:std('#cb7d55', 1, .3),
-  ceramic:std('#efe8d8', 0, .5), dark:std('#24393d', .35, .5), peek:std('#b5966a', 0, .6), white:std('#e9e7de', .05, .42), char:std('#234046', .2, .45),
-  floor:std('#0d3a41', .15, .34), wall:std('#0f454c', 0, .85), rubber:std('#0c1d20', 0, .8),
+  ceramic:std('#efe8d8', 0, .5), dark:std('#24393d', .35, .5), peek:std('#b5966a', 0, .6), white:std('#f1e9da', 0, .5), char:std('#54442f', 0, .55),
+  rubber:std('#2b2620', 0, .8), sage:std('#7f9478', 0, .75), clay:std('#c07f5c', 0, .8), ochre:std('#cfa255', 0, .85), pine:std('#3f5f4b', 0, .8), linenDeep:std('#c9b797', 0, .95), linen2:std('#e8dcc4', 0, .95), linen:std('#f6efe0', 0, .95, {transparent:true, opacity:.72, side:THREE.DoubleSide, depthWrite:false}), plaster:std('#f3ead9', 0, .95), paper:std('#fff3da', 0, .9, {emissive:'#ffdf9f', emissiveIntensity:.55, side:THREE.DoubleSide}), soil:std('#4a3726', 0, 1), bark:std('#8a6d4c', 0, .95), stem:std('#7d9a5c', 0, .8), lawn:std('#93a873', 0, 1),
   glass:std('#c9efe9', .1, .08, {transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide}),
   gas:std('#e7a47f', 0, .4, {transparent:true, opacity:.1, depthWrite:false, side:THREE.DoubleSide}),
   shell:std('#8fb6b4', .4, .4, {transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide}),
   alu:std('#74817f', .85, .44), pcb:std('#0a4038', .1, .55), wire:std('#c4482c', 0, .5), led:new THREE.MeshBasicMaterial({color:'#6fe0c0'}),
   glow:new THREE.MeshBasicMaterial({color:new THREE.Color('#fff3dd').multiplyScalar(1.5)}), red:new THREE.MeshBasicMaterial({color:'#ea5535'}),
 };
+
+// Wood with grain drawn from the position inside each piece, so every board looks different. axis: along which way the grain runs.
+const wood = (light, deep, axis, board = 0, rough = .55) => { const m = std('#ffffff', 0, rough, {envMapIntensity:.6}), a = new THREE.Color(light), b = new THREE.Color(deep); m.customProgramCacheKey = () => 'wood' + axis + board;
+  m.onBeforeCompile = s => { s.uniforms.wA = {value:a}; s.uniforms.wB = {value:b}; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW = position;');
+    s.fragmentShader = 'varying vec3 vW;uniform vec3 wA;uniform vec3 wB;float wh(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5453);}float wn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(wh(i),wh(i+vec3(1,0,0)),f.x),mix(wh(i+vec3(0,1,0)),wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wh(i+vec3(0,0,1)),wh(i+vec3(1,0,1)),f.x),mix(wh(i+vec3(0,1,1)),wh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 w = vW.${axis}; float gap = 0., tone = 0.; ${board ? `float c = floor(w.x / ${board.toFixed(1)}), row = w.y / 190. + wh(vec3(c, 3., 1.)); tone = wh(vec3(c, floor(row), 7.)) - .5; w += tone * 90.; float e = abs(fract(vW.${axis}.x / ${board.toFixed(1)}) - .5), k = abs(fract(row) - .5); gap = smoothstep(.484, .497, e) + smoothstep(.4975, .4993, k);` : ''}
+      float n = wn(vec3(w.x * .13, w.y * .012, w.z * .13)), g = .5 + .5 * sin((w.x + w.z * .6) * .55 + n * 11.), f = wn(vec3(w.x * 2.6, w.y * .06, w.z * 2.6)); diffuseColor.rgb = mix(wA, wB, clamp(g * .38 + f * .34 + tone * .5 + n * .12 - .08, 0., 1.)) * (1. - .5 * min(1., gap));`); }; return m; };
+Object.assign(M, {oak:wood('#bf946a', '#80573a', 'xyz'), oakX:wood('#bf946a', '#80573a', 'yxz'), oakZ:wood('#bf946a', '#80573a', 'xzy'), beam:wood('#96704c', '#64452c', 'xzy'), planks:wood('#b98f68', '#83603f', 'xyz', 19, .42), deck:wood('#9c7f5c', '#6b5136', 'zxy', 15, .8)});
 
 // ---------- geometry, all running along +x ----------
 const flip = g => { const i = g.index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } const n = g.attributes.normal; for (let k = 0; k < n.array.length; k++) n.array[k] *= -1; return g; };
@@ -78,7 +86,7 @@ class Bin { // collects geometry, then bakes one mesh per material
 const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
 const halo = (color, size, k = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:dot, color:new THREE.Color(color).multiplyScalar(k), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true})); s.scale.setScalar(size); return s; };
 function text(str, size = 1, color = HUE.ink, weight = 600) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), f = `${weight} 64px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; x.font = f; c.width = Math.ceil(x.measureText(str).width) + 16; c.height = 84; x.font = f; x.fillStyle = color; x.textBaseline = 'middle'; x.fillText(str, 8, 44);
+  const c = document.createElement('canvas'), x = c.getContext('2d'), f = `${weight} 64px Nunito, system-ui, sans-serif`; x.font = f; c.width = Math.ceil(x.measureText(str).width) + 16; c.height = 84; x.font = f; x.fillStyle = color; x.textBaseline = 'middle'; x.fillText(str, 8, 44);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false, toneMapped:false})); s.scale.set(size * c.width / c.height, size, 1); s.renderOrder = 9; return s;
 }
 
@@ -132,7 +140,7 @@ const rig = {
       if (!calm) g.yaw += this.drift * dt;
       const q = 1 - Math.exp(-dt * 7); this.t.lerp(g.t, this.lock ? 1 - Math.exp(-dt * 14) : q); this.yaw = mix(this.yaw, g.yaw, q); this.pitch = mix(this.pitch, g.pitch, q); this.dist = Math.exp(mix(Math.log(this.dist), Math.log(g.dist), q));
     }
-    { const b = this.stage === 'bench' && !this.haze, k = this.haze ? clamp((this.dist - 7) / 55, 0, 1) : 1, e = k * k; scene.fog.near = b ? this.dist * .85 : mix(this.dist * 1.12, 400, e); scene.fog.far = b ? this.dist * 3.2 : mix(this.dist * 1.12 + 5 + this.dist * 2.1, 1500, e); M.shell.opacity = .12 * clamp(this.dist / 45, .12, 1); }
+    { const b = this.stage === 'bench' && !this.haze, k = this.haze ? clamp((this.dist - 7) / 55, 0, 1) : 1, e = k * k; scene.fog.near = b ? this.dist * .85 : mix(this.dist * 1.12, 400, e); scene.fog.far = b ? this.dist * 3.2 : mix(this.dist * 1.12 + 5 + this.dist * 2.1, 1500, e); if (this.room !== this.roomed) { this.roomed = this.room; scene.background.copy(this.room ? DAY : DEEP); scene.fog.color.copy(scene.background); hemi.intensity = this.room ? .34 : .35; hemi.groundColor.set(this.room ? '#e3c9a2' : '#3a2c1e'); grade.airy.value = this.room ? 1 : 0; } if (this.room) { scene.fog.near = 420; scene.fog.far = 2300; } M.shell.opacity = .12 * clamp(this.dist / 45, .12, 1); }
     if (!this.fp) { const c = Math.cos(this.pitch); camera.position.set(this.t.x + Math.sin(this.yaw) * c * this.dist, this.t.y + Math.sin(this.pitch) * this.dist, this.t.z + Math.cos(this.yaw) * c * this.dist);
     if (this.floor !== undefined) camera.position.y = Math.max(this.floor, camera.position.y); }
     camera.lookAt(this.t); camera.near = this.fp?.near || clamp(this.dist * .015, .008, 4); camera.far = Math.max(60, this.dist * 12 + 2200);
@@ -155,7 +163,7 @@ const rig = {
 }
 
 // ---------- post ----------
-const grade = {tDiffuse:{value:null}, time:{value:0}}; let composer = null, pass = null, bloomOn = true, ratio = Math.min(devicePixelRatio, 1.25);
+const grade = {tDiffuse:{value:null}, time:{value:0}, airy:{value:0}}; let composer = null, pass = null, bloomOn = true, ratio = Math.min(devicePixelRatio, 1.25);
 function size() {
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false);
   if (composer) { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); composer = null; }
@@ -163,9 +171,9 @@ function size() {
     const rt = new THREE.WebGLRenderTarget(innerWidth * ratio, innerHeight * ratio, {type:THREE.HalfFloatType, samples:4}); composer = new THREE.EffectComposer(renderer, rt);
     composer.addPass(new THREE.RenderPass(scene, camera)); if (bloomOn) composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .42, .55, .92));
     composer.addPass(pass = new THREE.ShaderPass({uniforms:grade, vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:`uniform sampler2D tDiffuse;uniform float time;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-      vec3 aces(vec3 x){x*=.92;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-      void main(){vec3 c=texture2D(tDiffuse,u).rgb;c=aces(c);c=mix(c*12.92,1.055*pow(max(c,vec3(.0001)),vec3(1./2.4))-.055,step(.0031308,c));vec2 d=u-.5;c*=1.-dot(d,d)*.72;float l=dot(c,vec3(.3,.6,.1));c=mix(c*vec3(.94,1.,1.03),c*vec3(1.04,1.,.95),smoothstep(.1,.8,l));c=mix(c,c*c*(3.-2.*c),.22);c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*.028;gl_FragColor=vec4(c,1.);}`}));
+      fragmentShader:`uniform sampler2D tDiffuse;uniform float time,airy;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      vec3 aces(vec3 x){x*=mix(.92,.47,airy);return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+      void main(){vec3 c=texture2D(tDiffuse,u).rgb;c=aces(c);c=mix(c*12.92,1.055*pow(max(c,vec3(.0001)),vec3(1./2.4))-.055,step(.0031308,c));vec2 d=u-.5;c*=1.-dot(d,d)*mix(.6,.3,airy);float l=dot(c,vec3(.3,.6,.1));c=mix(c*vec3(.98,1.,.99),c*mix(vec3(1.04,1.,.95),vec3(1.005,1.,.985),airy),smoothstep(.1,.8,l));c=mix(c,c*c*(3.-2.*c),mix(.22,.1,airy));c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*mix(.028,.012,airy);gl_FragColor=vec4(c,1.);}`}));
   }
 }
 const lower = () => { if (ratio > 1) ratio = 1; else if (bloomOn) bloomOn = false; else ratio = Math.max(.6, ratio * .8); size(); };
@@ -175,7 +183,7 @@ const draw = () => { if (pass && !calm) pass.uniforms.time.value = performance.n
 function plot(cv, o) { // o: x:[lo,hi], y:[lo,hi], xl, yl, ticks, lines:[{d:[[x,y]],c}], stems:[{x,y,c,t,k}], bands:[[a,b,c]], marks:[{x,t,c}], shape
   const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(devicePixelRatio, 2); if (!W || !H) return; if (cv.width !== (W * r | 0) || cv.height !== (H * r | 0)) { cv.width = W * r; cv.height = H * r; }
   const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); const L = o.yt ? 38 : 10, B = 34, T = o.top ?? 18, R = 10, X = x => L + (x - o.x[0]) / (o.x[1] - o.x[0]) * (W - L - R), Y = y => H - B - (y - o.y[0]) / (o.y[1] - o.y[0]) * (H - B - T);
-  c.font = '13px Barlow, sans-serif'; c.textBaseline = 'alphabetic';
+  c.font = '600 13px Nunito, sans-serif'; c.textBaseline = 'alphabetic';
   for (const [a, b, col] of o.bands || []) { c.fillStyle = col; c.fillRect(X(a), T, Math.max(1.5, X(b) - X(a)), H - B - T); }
   c.strokeStyle = HUE.line; c.lineWidth = 1; c.beginPath(); c.moveTo(L, H - B + .5); c.lineTo(W - R, H - B + .5); c.stroke();
   c.fillStyle = HUE.dim; c.textAlign = 'center'; const nx = o.nx || 4; for (let i = 0; i <= nx; i++) { const x = mix(o.x[0], o.x[1], i / nx); c.textAlign = i === 0 ? 'left' : i === nx ? 'right' : 'center'; c.fillText(o.fx ? o.fx(x) : Math.round(x), clamp(X(x), 2, W - 2), H - B + 14); }
@@ -190,12 +198,5 @@ function plot(cv, o) { // o: x:[lo,hi], y:[lo,hi], xl, yl, ticks, lines:[{d:[[x,
   for (const m of o.marks || []) { c.strokeStyle = m.c; c.setLineDash([3, 3]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(m.x), T); c.lineTo(X(m.x), H - B); c.stroke(); c.setLineDash([]); if (m.t) { const w = c.measureText(m.t).width; c.fillStyle = HUE.ink; c.textAlign = 'left'; c.fillText(m.t, clamp(X(m.x) + 4, L, W - R - w), T + 10); } }
   c.restore(); cv._inv = px => o.x[0] + (px - L) / (W - L - R) * (o.x[1] - o.x[0]); cv._o = o;
 }
-{ // hover readout for every plot
-  const tip = document.getElementById('tip');
-  addEventListener('pointermove', e => { const cv = e.target; if (!(cv instanceof HTMLCanvasElement) || !cv._inv) { tip.hidden = true; return; } const b = cv.getBoundingClientRect(), x = cv._inv(e.clientX - b.left), o = cv._o; if (x < o.x[0] || x > o.x[1]) { tip.hidden = true; return; }
-    let s = (o.fx ? o.fx(x) : x.toFixed(o.x[1] - o.x[0] < 5 ? 4 : 1)) + ' ' + (o.xu || ''); const near = (o.stems || []).filter(s => s.n || s.t).sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0]; if (near && Math.abs(near.x - x) < (o.x[1] - o.x[0]) * .025) s = `${near.n || near.t}: ${near.x.toFixed(3)}, ${Math.round(near.y * 100)} %`;
-    tip.textContent = s; tip.hidden = false; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = e.clientY - 34 + 'px'; });
-}
-
 MS.kit = {V, HUE, calm, clamp, mix, ease, renderer, scene, camera, root, sun, M, G, Bin, merge, halo, text, Swarm, rig, aim, lamps, size, lower, draw, plot, dot, std};
 }

@@ -59,12 +59,12 @@ function zlens(b, x, up, y1) { for (const y of [1.7, 2.1, 3.4, 4, 4.5]) for (con
 const wigTrap = (x0, x1, y = 0) => (u, i, o) => { const c = (x0 + x1) / 2, h = (x1 - x0) / 2; const en = clamp(u / .16, 0, 1), am = h * .86 * (1 - .45 * u); o.set(en < 1 ? mix(x0, c + am * Math.cos(.16 * 14 + Math.PI), ease(en)) : c + am * Math.cos(u * 14 + Math.PI), y + .28 * i.amp * Math.cos(u * 60 + i.ph2), .28 * i.amp * Math.sin(u * 52 + i.ph)); return true; };
 
 // ---------- casing ----------
-function casing(I, [x0, x1, y0, y1, z0, z1], trim = M.char, base = 78) {
+function casing(I, [x0, x1, y0, y1, z0, z1], trim = M.oak, base = 78) {
   const b = new Bin(), w = x1 - x0, h = y1 - y0, d = z1 - z0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
-  b.add(G.slab(w, h, 2.4, 3), M.dark, cx, cy, z0); b.add(G.slab(w + 3, 6, d + 3, 2.4), M.white, cx, y1 + 2, cz); b.add(G.slab(w + 3, 6, d + 3, 2.4), trim, cx, y0 - 2, cz);
+  b.add(G.slab(w, h, 2.4, 3), M.pine, cx, cy, z0); b.add(G.slab(w + 3, 6, d + 3, 2.4), M.white, cx, y1 + 2, cz); b.add(G.slab(w + 3, 6, d + 3, 2.4), M.oakX, cx, y0 - 2, cz);
   b.add(G.slab(5, h, d, 2), M.white, x1 + .5, cy, cz); const gap = 9, lo = Y0 - gap - y0, hi = y1 - Y0 - gap; b.add(G.slab(3, lo, d, 1.2), trim, x0, y0 + lo / 2, cz); b.add(G.slab(3, hi, d, 1.2), M.white, x0, y1 - hi / 2, cz); for (const s of [-1, 1]) b.add(G.slab(3, gap * 2, d / 2 - 7, 1.2), trim, x0, Y0, cz + s * (d / 4 + 3.5));
   b.add(G.box(w - 8, .7, .7), M.glow, cx, y1 - 1.4, z1 - 3); b.add(G.box(w - 8, .4, .4), M.glow, cx, y1 - 1.4, z0 + 3);
-  if (base) { b.add(G.slab(w * .94, base - 6, d * .9, 2), trim, cx, y0 - 5 - base / 2 + 3, cz); b.add(G.box(w * .9, .5, .3), M.red, cx, y0 - 8, z1 - d * .05 - 2.6 + 3); const zf = cz + d * .45 + .1, yb = y0 - 5 - base / 2 + 3; for (const u of [-1, 1]) { b.add(G.slab(w * .42, base - 20, .8, 1.4, .3), M.char, cx + u * w * .222, yb - 3, zf); b.add(G.box(.7, 12, 1.2), M.brushed, cx + u * w * .035, yb + base * .18, zf + .9); for (let k = 0; k < 9; k++) b.add(G.box(w * .26, .5, .3), M.rubber, cx + u * w * .222, yb - base * .36 + k * 1.5, zf + .45); } for (const u of [-1, 1]) b.add(G.box(3, .5, .3), M.led, cx + u * 3, y1 + 2, z1 + 1.55); }
+  if (base) { b.add(G.slab(w * .94, base - 6, d * .9, 2), trim, cx, y0 - 5 - base / 2 + 3, cz); b.add(G.box(w * .9, .5, .3), M.red, cx, y0 - 8, z1 - d * .05 - 2.6 + 3); const zf = cz + d * .45 + .1, yb = y0 - 5 - base / 2 + 3; for (const u of [-1, 1]) { b.add(G.slab(w * .42, base - 20, .8, 1.4, .3), M.oak, cx + u * w * .222, yb - 3, zf); b.add(G.box(.7, 12, 1.2), M.brushed, cx + u * w * .035, yb + base * .18, zf + .9); for (let k = 0; k < 9; k++) b.add(G.box(w * .26, .5, .3), M.rubber, cx + u * w * .222, yb - base * .36 + k * 1.5, zf + .45); } for (const u of [-1, 1]) b.add(G.box(3, .5, .3), M.led, cx + u * 3, y1 + 2, z1 + 1.55); }
   const g = b.bake(); I.group.add(g); I.casing = g; I.box = {x0, x1, y0, y1, z0, z1}; I.lift = base - y0 - 1; I.center = V(cx, cy, cz);
 }
 
@@ -104,7 +104,7 @@ function tsq() {
     seg('cell', 'Collision cell', 5, curve(u => c(u * Math.PI / 2), .25, 8), [1.1, .6, 6], 'Argon atoms strike you. The energy shakes your backbone until it breaks into two pieces.', ['≈ 10⁻³ mbar', '≈ 0.1–1 ms', '≈ 20 eV'], {frag:.45}),
     seg('q3', 'Q3 filter', 5, line([X + A, 0, A], [X + A, 0, zD - .5], .2, 11), [1.3, .4, 5.5], 'A second filter. Only one of your fragments has the right m/z to go on.', ['≈ 10⁻⁵ mbar', '≈ 50 µs', '≈ 5 eV']),
     seg('detector', 'Detector', 2.5, curve(u => V(X + A + (u < .4 ? 0 : (u - .4) * 1.6 + .35 * Math.sin(u * 40)), u < .4 ? 0 : (u - .4) * 8, zD - .5 + Math.min(2, u * 4)), 0), [1.4, .25, 7], 'You hit metal. Electrons spray out, then more, then a million. The computer counts one.', ['≈ 10⁻⁵ mbar', 'nanoseconds', 'kilovolts'])];
-  casing(I, [-1.5, 66, -20, 16, -12, 42], M.char); chassis(I, 3, 48.6, [[11, Y0], [22.6, 0], [48, 0]]); return I;
+  casing(I, [-1.5, 66, -20, 16, -12, 42], M.oak); chassis(I, 3, 48.6, [[11, Y0], [22.6, 0], [48, 0]]); return I;
 }
 
 // ---------- 2. quadrupole-Orbitrap ----------
@@ -124,7 +124,7 @@ function qe() {
     seg('ctrap', 'C-trap', 3.5, wigTrap(CX - 2.4, CX + 2.4, -.4), [.15, .3, 5], 'Back into the C-trap. Gas calms you. Thousands of fragments gather in a thin thread and wait.', ['≈ 10⁻³ mbar', '≈ 1 ms', 'thermal']),
     seg('inject', 'Injection', 1.6, curve(u => V(CX, mix(-.4, OY - .75, u * u), 0), .06, 3), [-.4, .1, 6], 'High voltage snaps on. You are thrown sideways through three vacuum walls.', ['falling to 10⁻¹⁰ mbar', '≈ 10 µs', '≈ 2 keV']),
     seg('orbi', 'Orbitrap', 14, orbitFn(OX, OY, [CX, OY - .75, 0]), [.35, .3, 4.6], 'You orbit the spindle and swing along it. The shell hears you pass, hundreds of thousands of times a second.', ['≈ 10⁻¹⁰ mbar', '16–1,024 ms', '≈ 2 keV'], {orbit:true, end:[OX, OY, 0]})];
-  casing(I, [-1.5, 74, -20, 18, -14, 16], M.char); chassis(I, 3, 70.4, [[11, Y0], [22.6, 0], [43.7, 0], [54.4, 0]]); return I;
+  casing(I, [-1.5, 74, -20, 18, -14, 16], M.oak); chassis(I, 3, 70.4, [[11, Y0], [22.6, 0], [43.7, 0], [54.4, 0]]); return I;
 }
 
 // ---------- 3. quadrupole time-of-flight, N geometry ----------
@@ -154,7 +154,7 @@ function qtof() {
     seg('cell', 'Collision cell', 5, line([39, Y0, 0], [58.5, Y0, 0], .2, 8), [.35, .35, 5.5], 'Nitrogen strikes you and your backbone breaks. The pieces cool to the centre line.', ['≈ 10⁻² mbar', '≈ 1 ms', '≈ 30 eV'], {frag:.4}),
     seg('pusher', 'Into the starting gate', 1.6, line([58.5, Y0, 0], [PX, Y0, 0], .1, 2), [.3, .2, 7], 'You drift slowly into the accelerator and wait for the pulse.', ['≈ 10⁻⁷ mbar', '≈ 40 µs', '22 eV']),
     seg('liner', 'Flight', 11, fly, [.4, .06, 13], 'The gun fires. Up through empty space, into the mirror, down, and up again. Lighter fragments pull ahead.', ['≈ 10⁻⁷ mbar', '≈ 60 µs', '6 keV'], {race:true})];
-  casing(I, [-1.5, 80, -20, 72, -14, 16], M.char, 70); chassis(I, 3, 58, [[8, Y0], [17.2, Y0], [39, Y0], [55, Y0]]); return I;
+  casing(I, [-1.5, 80, -20, 72, -14, 16], M.oak, 70); chassis(I, 3, 58, [[8, Y0], [17.2, Y0], [39, Y0], [55, Y0]]); return I;
 }
 
 // ---------- 4. linear ion trap ----------
@@ -177,7 +177,7 @@ function ltq() {
     seg('trap', 'Trapped', 6, (u, i, o) => { const k = Math.exp(-2.2 * u), g = i.sp === 1 ? 1 : Math.exp(Math.max(0, u - .55 - i.die * .3) * 26), r = .25 * i.amp * (.35 + .65 * k) * g; o.set(xc + (2.6 * k + 1.1) * Math.cos(u * 26 + i.ph), r * Math.cos(u * 70 + i.ph), r * .7 * Math.sin(u * 64 + i.ph2)); return r < r0; }, [.35, .2, 3.4], 'The gate shuts behind you. Helium slows you to a calm cloud. Then every ion except your m/z is thrown out.', ['≈ 10⁻³ mbar helium', '1–100 ms', 'thermal'], {gate:true}),
     seg('trap', 'Shaken apart', 5, (u, i, o) => { const s = .24 * i.amp * (.35 + (u < .5 ? u * 1.6 : .4)); o.set(xc + 1.3 * Math.cos(u * 18 + i.ph), s * Math.cos(u * 120 + i.ph), s * .5 * Math.sin(u * 90 + i.ph2)); return true; }, [.3, .2, 3], 'A small extra tone matches your own frequency. You swing wider, hit helium harder, and break.', ['≈ 10⁻³ mbar helium', '≈ 10–30 ms', 'a few eV per hit'], {frag:.5}),
     seg('detectors', 'Scanned out', 4, (u, i, o) => { const go = .1 + .5 * (i.fk ?? .5), s = i.ph > Math.PI ? 1 : -1, w = clamp((u - go) / .16, 0, 1); o.set(xc + 1.2 * Math.cos(u * 10 + i.ph), w ? s * mix(.3, 3.6, w) : .18 * Math.cos(u * 130 + i.ph) * (1 + u), w * w * 1.1); return w < 1 || i.ride; }, [.5, .2, 6.5], 'The RF ramps up. Light fragments lose their footing first. You shoot out through a slot a quarter of a millimetre wide.', ['≈ 10⁻³ mbar', '≈ 100 ms per scan', 'kilovolts'])];
-  casing(I, [-1.5, 44, -20, 16, -14, 16], M.char); chassis(I, 3, 36, [[10.8, Y0], [21.6, 0], [26, 0]]); return I;
+  casing(I, [-1.5, 44, -20, 16, -14, 16], M.oak); chassis(I, 3, 36, [[10.8, Y0], [21.6, 0], [26, 0]]); return I;
 }
 
 // ---------- 5. Orbitrap Astral ----------
@@ -202,7 +202,7 @@ function astral() {
     seg('inject', 'Injection', 1.3, curve(u => V(mix(73.6, AX - .3, Math.min(1, u * 1.6)), u < .6 ? 0 : -(u - .6) * 6, 0), .05, 3), [.2, .1, 6], 'A pulse turns you downward into the long track.', ['≈ 10⁻⁸ mbar', '≈ 10 µs', 'keV']),
     seg('mirrors', 'The 30-metre track', 22, zig, [.45, .1, 34], 'Mirror to mirror, about 25 times. Light fragments pull ahead. All of it takes under a thousandth of a second.', ['≈ 10⁻⁹ mbar', '≈ 0.8 ms', 'keV'], {race:true})];
   I.alt = {orbit:orbitFn(OX, OY, [CX, OY + .75, 0])};
-  casing(I, [-1.5, 113, -40, 40, -14, 16], M.char, 34); chassis(I, 3, 41, [[11, Y0], [22.6, 0], [40.6, 0]]); return I;
+  casing(I, [-1.5, 113, -40, 40, -14, 16], M.oak, 34); chassis(I, 3, 41, [[11, Y0], [22.6, 0], [40.6, 0]]); return I;
 }
 
 // ---------- flowing ions ----------
