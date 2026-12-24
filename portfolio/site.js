@@ -1,28 +1,17 @@
-// Appearance
+// Day and night
 (() => {
-  const choices = ['scene', 'paper', 'sage', 'ink', 'night'];
-  const inputs = document.querySelectorAll('[name=appearance]');
-  const panel = document.querySelector('.appearance');
-  let selected = 'scene';
-  try {
-    const saved = localStorage.getItem('portfolio-theme');
-    if (saved === 'auto') selected = 'night';
-    else if (choices.includes(saved)) selected = saved;
-  } catch {}
+  const button = document.getElementById('night');
+  let saved; try { saved = localStorage.getItem('portfolio-theme'); } catch {}
+  let night = saved === 'night' || saved === 'auto';
   function apply() {
-    document.body.dataset.theme = selected;
-    inputs.forEach(input => { input.checked = input.value === selected; });
+    document.body.dataset.theme = night ? 'night' : 'paper';
+    button.setAttribute('aria-pressed', night);
     document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--paper').trim();
     dispatchEvent(new Event('themechange'));
   }
-  inputs.forEach(input => input.addEventListener('change', () => {
-    selected = input.value;
-    apply();
-    try { localStorage.setItem('portfolio-theme', selected); } catch {}
-  }));
-  document.addEventListener('click', event => { if (!panel.contains(event.target)) panel.open = false; });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && panel.open) { panel.open = false; panel.querySelector('summary').focus(); }
+  button.addEventListener('click', () => {
+    night = !night; apply();
+    try { localStorage.setItem('portfolio-theme', night ? 'night' : 'paper'); } catch {}
   });
   apply();
 })();
@@ -38,15 +27,8 @@
     let current = -1;
     targets.forEach((target, i) => { if (target.getBoundingClientRect().top <= middle) current = i; });
     links.forEach((link, i) => i === current ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'));
-    document.body.classList.toggle('past-home', current >= 0);
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, {passive:true});
   addEventListener('resize', update);
   update();
-
-  // The beads down the side follow the nearest scene
-  const rail = [...document.querySelectorAll('.rail a')];
-  addEventListener('scenechange', event => rail.forEach(link => {
-    if (link.hash === '#' + event.detail) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
-  }));
 })();
