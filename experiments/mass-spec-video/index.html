@@ -3,55 +3,31 @@
 <head>
 <meta charset="utf-8">
 <title>Ride the ion</title>
-<meta name="description" content="Interactive 3D virtual laboratory for learning mass spectrometry, with a guided first-person adventure and voice-over. Walk among five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid), ride with a peptide through each one, run physics experiments, sequence peptides and take on lab clients. Full-screen, game-style view with floating icons, first-person walking and sound. Dark petrol lab with gold and steel electrodes. Also: mass spec simulator, proteomics game, virtual lab.">
+<meta name="description" content="A guided first-person 3D adventure about mass spectrometry, with voice and captions. You begin in a calm wooden studio with plants and a garden outside, pick up a glowing vial, shrink to the size of a molecule and help weigh it. Or touch one of five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid) and ride through it on an amino acid. One Play button; everything else happens by touching things in the scene. Also: mass spec simulator, proteomics game, virtual lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="gl" aria-label="3D view of the laboratory. Drag to look, scroll to move closer, W A S D to move."></canvas>
-<div id="scrim"></div>
-<div id="tags"></div>
-<div id="reticle" aria-hidden="true"></div>
-<div id="compass" aria-hidden="true" hidden></div>
-<header>
-  <nav id="nav" aria-label="Sections">
-    <a href="#seat" data-i="ride"><span>Ride</span></a><a href="#tour" data-i="tour"><span>Adventure</span></a><a href="#lab" data-i="lab"><span>Lab</span></a><a href="#story" data-i="story"><span>Story</span></a><a href="#experiments" data-i="experiments"><span>Experiments</span></a><a href="#facility" data-i="facility"><span>Core facility</span></a>
-  </nav>
-  <div id="sys">
-    <button id="h-walk" data-i="walk" aria-label="Walk" title="Walk"></button><button id="h-snd" data-i="mute" aria-label="Sound off" title="Sound off"></button><button id="h-hide" data-i="hide" aria-label="Hide controls" title="Hide controls"></button><button id="h-full" data-i="full" aria-label="Full screen" title="Full screen"></button>
-  </div>
-</header>
-<main id="panel" tabindex="-1"></main>
-<div id="strip" role="toolbar" aria-label="Jump to" hidden></div>
-<section id="ride" hidden aria-label="Ride controls">
-  <button id="r-play" data-i="pause" aria-label="Pause" title="Pause"></button>
-  <div id="r-track"><input id="r-pos" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position along the ion path"><div id="r-segs"></div></div>
-  <button id="r-speed" data-i="speed" aria-label="Speed"><span>1×</span></button>
-  <div id="r-view" role="group" aria-label="View"><button data-v="seat" data-i="seat" aria-pressed="true" aria-label="On the amino acid" title="On the amino acid"></button><button data-v="chase" data-i="beside" aria-pressed="false" aria-label="Beside the ion" title="Beside the ion"></button><button data-v="eye" data-i="eye" aria-pressed="false" aria-label="Ion’s eye view" title="Ion’s eye view"></button><button data-v="wide" data-i="wide" aria-pressed="false" aria-label="Wide view" title="Wide view"></button></div>
-</section>
-<div id="stick" aria-label="Move"><button data-k="w" data-i="ride" aria-label="Forward">Forward</button><button data-k="s" aria-label="Back">Back</button></div>
-<div id="hint"></div>
-<div id="card" aria-hidden="true"></div>
-<div id="toast" role="status"></div>
-<section id="tour" hidden aria-label="Guided adventure">
-  <div id="t-top"><div id="t-pips" role="toolbar" aria-label="Stages"></div><div id="t-sc" title="Sparks"><i></i><b id="t-score">0</b></div></div>
-  <div id="t-task" hidden><i id="t-ico"></i><div><b id="t-do" role="status"></b><u><s id="t-bar"></s></u></div></div>
-  <div id="t-word" hidden></div>
-  <button id="t-mark" hidden aria-label="Walk to the goal"><i></i><span id="t-dist"></span></button>
-  <canvas id="t-plot" hidden role="img" aria-label="Signal so far"></canvas>
-  <div id="t-cap"><b>Spark</b><p id="t-say" aria-live="polite"></p></div>
-  <div id="t-ctl"><button id="t-voice" data-i="talk" aria-label="Voice on"></button><button id="t-rep" data-i="again" aria-label="Say that again" title="Say that again"></button><button id="t-skip" data-i="skip" aria-label="Skip this stage" title="Skip this stage"></button><button id="t-quit">Leave</button></div>
-  <div id="t-end" hidden><h2>You named a molecule</h2><p>Human serum albumin, found by its fragments. <b id="t-res"></b></p><div class="row"><button class="hot" id="t-again">Play again</button><button id="t-lab">Explore the lab</button><button id="t-ex">Try the experiments</button></div></div>
-</section>
+<body class="titled">
+<canvas id="gl" tabindex="-1" aria-label="3D view of the studio. Drag to look around, click things to use them."></canvas>
 <div id="t-fade" aria-hidden="true"></div>
+<div id="t-word" hidden></div>
+<canvas id="t-plot" hidden role="img" aria-label="Signal so far"></canvas>
+<div id="cap"><b id="who"></b><p id="t-say" aria-live="polite"></p><u id="t-prog" hidden><s id="t-bar"></s></u></div>
 <div id="title">
-  <h1>Ride the ion</h1>
-  <p>Sit on an amino acid and travel through five real mass spectrometers. Look around, listen, and see how a machine weighs a molecule.</p>
-  <div class="row"><button class="hot" id="t-seat" disabled>Take a seat on the amino acid</button><button id="t-go" disabled>Play the adventure</button><button id="t-win" disabled>Explore on your own</button></div>
-  <p id="boot" role="status">Building the laboratory…</p>
+  <div><h1>Ride the ion</h1>
+  <p id="sub">See how scientists weigh the molecules of life</p></div>
+  <button id="play" disabled data-i="play" aria-label="Play"></button>
+  <p id="boot" role="status">Opening the studio…</p>
 </div>
-<div id="tip" hidden></div>
+<button id="set" data-i="set" aria-label="Settings" aria-expanded="false" aria-controls="menu" title="Settings"></button>
+<div id="menu" role="dialog" aria-label="Settings" hidden>
+  <button role="switch" id="m-voice">Voice<i></i></button>
+  <button role="switch" id="m-music">Music<i></i></button>
+  <button role="switch" id="m-full">Full screen<i></i></button>
+  <button id="m-home">Back to the studio</button>
+</div>
+<div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -60,17 +36,15 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
-addEventListener('error', e => { const b = document.getElementById('boot'); if (b) b.textContent = 'The 3D view could not start. It needs WebGL, which this browser or device has turned off or does not support.'; });
+addEventListener('error', e => { const b = document.getElementById('boot'); if (b && document.getElementById('play').disabled) b.textContent = 'The 3D view could not start. It needs WebGL, which this browser or device has turned off or does not support.'; });
 </script>
 <script src="js/physics.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/molecule.js"></script>
 <script src="js/instruments.js"></script>
+<script src="js/room.js"></script>
 <script src="js/lab.js"></script>
-<script src="js/story.js"></script>
-<script src="js/experiments.js"></script>
-<script src="js/facility.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/seat.js"></script>
 <script src="js/app.js"></script>

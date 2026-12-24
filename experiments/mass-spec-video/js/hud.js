@@ -4,6 +4,7 @@ const {rig, camera, clamp, calm, V, HUE} = MS.kit, $ = id => document.getElement
 
 // ---------- icons, 24 x 24 line drawings ----------
 const P = {
+  set:'M4 8h8M18 8h2M4 16h2M12 16h8M15 5.500a2.500 2.500 0 1 0 .01 0M9 13.500a2.500 2.500 0 1 0 .01 0',
   lab:'M9 3h6M10 3v6l-5 9.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9', story:'M4 5h16v14H4zM4 9h16M8 5v4M16 5v4M10.5 12v4l3.5-2z', experiments:'M5 4v7M5 15v5M12 4v3M12 11v9M19 4v9M19 17v3M3 13h4M10 9h4M17 15h4', facility:'M8 4H5v17h14V4h-3M8 3h8v4H8zM8.5 13l2.5 2.5 4.5-5',
   walk:'M13 4.5a1.5 1.5 0 1 0 .01 0M12.5 8.5l-3 6 3.5 2v5M9.5 14.5L6.5 21M12.5 8.5L8.5 10v3.5M12.5 8.5l2.5 3 3 .8', sound:'M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11', mute:'M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
   full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', small:'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', hide:'M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6zM4 20L20 4', eye:'M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 .01 0',
@@ -31,50 +32,32 @@ A.bar = (ac, n, i, at) => { CHORDS[i % CHORDS.length].forEach((m, k) => { const 
   for (let k = 0; k < 3; k++) { const m = BELLS[Math.random() * BELLS.length | 0], t = at + 2 + k * 3.6 + Math.random() * 2; voice(ac, n.bus, hz(m), t, .02, 0, 3.4, .022); voice(ac, n.bus, hz(m + 12), t, .015, 0, 1.6, .005); } };
 A.pump = () => { if (!A.on) return; const t = A.ac.currentTime; if (A.next < t) A.next = t + .1; while (A.next < t + 3) { A.bar(A.ac, A.net, A.count++, A.next); A.next += BAR; } };
 A.start = () => { try { if (!A.ac) { const ac = A.ac = new (window.AudioContext || window.webkitAudioContext)(), o = A.out = ac.createGain(); o.gain.value = 0; o.connect(ac.destination); A.net = A.build(ac, o); A.next = 0; A.count = 0; A.orb = ac.createGain(); A.orb.gain.value = 0; A.orb.connect(A.net.pad); setInterval(A.pump, 1000); }
-  A.ac.resume(); A.on = true; A.pump(); A.out.gain.cancelScheduledValues(A.ac.currentTime); A.out.gain.setTargetAtTime(.8, A.ac.currentTime, 1.2); } catch { A.on = false; } H.syncSound(); };
+  A.ac.resume(); A.on = true; A.pump(); A.out.gain.cancelScheduledValues(A.ac.currentTime); A.out.gain.setTargetAtTime(.8, A.ac.currentTime, 1.2); } catch { A.on = false; } };
 A.duck = on => { if (A.on && A.ac) A.out.gain.setTargetAtTime(on ? .38 : .8, A.ac.currentTime, .35); };
-A.stop = () => { A.on = false; if (A.ac) { A.out.gain.cancelScheduledValues(A.ac.currentTime); A.out.gain.setTargetAtTime(0, A.ac.currentTime, .15); setTimeout(() => { if (!A.on) A.ac.suspend(); }, 1200); } H.syncSound(); };
+A.stop = () => { A.on = false; if (A.ac) { A.out.gain.cancelScheduledValues(A.ac.currentTime); A.out.gain.setTargetAtTime(0, A.ac.currentTime, .15); setTimeout(() => { if (!A.on) A.ac.suspend(); }, 1200); } };
 document.addEventListener('visibilitychange', () => { if (A.ac && A.on) document.hidden ? A.ac.suspend() : A.ac.resume(); });
 const inKey = f => { let m = Math.round(69 + 12 * Math.log2(f / 440)); while (![2, 4, 6, 9, 11].includes(m % 12)) m--; return m; }; // D major pentatonic
 A.tick = (f = 587, t = .3, g = .02) => { if (A.on) voice(A.ac, A.net.bus, hz(inKey(f)), A.ac.currentTime + .005, .012, 0, Math.max(.35, t), Math.min(.03, g)); };
 A.whoosh = () => { if (!A.on) return; const t = A.ac.currentTime; [62, 69, 74].forEach((m, k) => voice(A.ac, A.net.bus, hz(m), t + .02 + k * .11, .05, 0, 1.6, .016)); };
 // Orbiting fragments: lighter is still higher, but each tone is moved to the nearest note of the music.
 A.chord = list => { if (!A.on || !A.ac) return; const key = list && list.map(q => q[0] | 0).join(); if (key === A.key) return; A.key = key; const t = A.ac.currentTime; A.notes.forEach(n => n.stop(t + 3)); A.notes = []; A.orb.gain.cancelScheduledValues(t); A.orb.gain.setTargetAtTime(list ? .5 : 0, t, .9); if (list) A.notes = [...new Set(list.map(q => inKey(q[0] / 2000)))].slice(0, 5).map((m, k) => { const o = A.ac.createOscillator(), g = A.ac.createGain(), l = A.ac.createOscillator(), lg = A.ac.createGain(); o.frequency.value = hz(m); g.gain.value = .05; l.frequency.value = .11 + k * .037; lg.gain.value = .035; l.connect(lg).connect(g.gain); o.connect(g).connect(A.orb); o.start(); l.start(); return {stop:x => { o.stop(x); l.stop(x); }}; }); };
-H.syncSound = () => { const b = $('h-snd'); H.set(b, A.on ? 'sound' : 'mute', A.on ? 'Sound on' : 'Sound off'); b.setAttribute('aria-pressed', A.on); };
-$('h-snd').onclick = () => A.on ? A.stop() : A.start();
-document.addEventListener('click', e => { if (e.target.closest('button,nav a')) A.tick(587, .5, .018); });
-
 // ---------- messages ----------
 let tt = 0; H.toast = s => { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 4200); };
 
 // ---------- full screen and clean view ----------
-const root = document.documentElement, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const root = document.documentElement, isFull = H.isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 H.full = async on => { try { if (on === isFull()) return true; if (on) await (root.requestFullscreen || root.webkitRequestFullscreen).call(root, {navigationUI:'hide'}); else await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return true; } catch { return false; } };
-const fullClick = async () => { if (!await H.full(!isFull())) H.toast('This browser did not allow full screen here. Open the page in its own tab, or hide the controls with H.'); };
-$('h-full').onclick = fullClick; for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { H.set($('h-full'), isFull() ? 'small' : 'full', isFull() ? 'Leave full screen' : 'Full screen'); });
-H.clean = on => { document.body.classList.toggle('clean', on); $('h-hide').setAttribute('aria-pressed', on); H.set($('h-hide'), on ? 'eye' : 'hide', on ? 'Show controls' : 'Hide controls'); MS.pad?.(); };
-$('h-hide').onclick = () => H.clean(!document.body.classList.contains('clean'));
-
 // ---------- fade when nothing is being touched ----------
 let quiet = 0; const wake = () => { quiet = 0; document.body.classList.remove('idle'); }; for (const n of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin']) addEventListener(n, wake, {passive:true});
-H.idle = dt => { quiet += dt; const b = document.body; if (quiet > 4.5 && !b.classList.contains('idle') && !b.classList.contains('titled') && !document.querySelector('header :focus-visible,#strip :focus-visible,#ride :focus-visible')) b.classList.add('idle'); };
+H.idle = dt => { quiet += dt; if (quiet > 4.5 && !document.body.classList.contains('titled') && $('menu').hidden) document.body.classList.add('idle'); };
 
 // ---------- first person ----------
-const W = H.walk = {on:false, v:V(), eye:V(), bob:0}, cv = $('gl'), coarse = matchMedia('(pointer:coarse)').matches;
-W.start = eye => { rig.tw = null; W.eye.copy(eye || camera.position); W.v.set(0, 0, 0); W.on = true; rig.fp = W; rig.lock = false; document.body.classList.add('walking'); if (coarse) document.body.classList.add('touch'); };
-W.stop = () => { if (!W.on) return; W.on = false; rig.fp = null; document.body.classList.remove('walking'); if (document.pointerLockElement) document.exitPointerLock(); const c = Math.cos(rig.pitch); rig.dist = clamp(rig.dist, 6, 90); rig.t.set(W.eye.x - Math.sin(rig.yaw) * c * rig.dist, W.eye.y - Math.sin(rig.pitch) * rig.dist, W.eye.z - Math.cos(rig.yaw) * c * rig.dist); rig.G.t.copy(rig.t); rig.G.yaw = rig.yaw; rig.G.pitch = rig.pitch; rig.G.dist = rig.dist; };
-W.step = dt => { const k = rig.keys, g = rig.G, ar = W.arena, near = ar && !ar.ground ? ar.near || 20 : MS.lab.reach(W.eye), sp = (ar ? ar.speed : clamp(near * 1.15, 3.5, 170)) * (k.shift ? 2.4 : 1), c = Math.cos(rig.pitch), f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), r = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), u = (k.e ? 1 : 0) - (k.q ? 1 : 0), sy = Math.sin(rig.yaw), cy = Math.cos(rig.yaw);
+const W = H.walk = {on:false, v:V(), eye:V(), bob:0};
+W.start = eye => { rig.tw = null; W.eye.copy(eye || camera.position); W.v.set(0, 0, 0); W.on = true; rig.fp = W; rig.lock = false; };
+W.stop = () => { if (!W.on) return; W.on = false; rig.fp = null; const c = Math.cos(rig.pitch); rig.dist = clamp(rig.dist, 6, 90); rig.t.set(W.eye.x - Math.sin(rig.yaw) * c * rig.dist, W.eye.y - Math.sin(rig.pitch) * rig.dist, W.eye.z - Math.cos(rig.yaw) * c * rig.dist); rig.G.t.copy(rig.t); rig.G.yaw = rig.yaw; rig.G.pitch = rig.pitch; rig.G.dist = rig.dist; };
+W.step = dt => { const k = rig.keys, g = rig.G, ar = W.arena, near = ar?.near || 20, sp = (ar ? ar.speed : clamp(near * 1.15, 3.5, 170)) * (k.shift ? 2.4 : 1), c = Math.cos(rig.pitch), f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0), r = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), u = (k.e ? 1 : 0) - (k.q ? 1 : 0), sy = Math.sin(rig.yaw), cy = Math.cos(rig.yaw);
   const to = V(-sy * c * f + cy * r, -Math.sin(rig.pitch) * f + u, -cy * c * f - sy * r); if (ar?.ground) to.set(-sy * f + cy * r, 0, -cy * f - sy * r); if (W.auto) { if (f || r) W.auto = null; else { const p = W.auto.p, d = V(p.x - W.eye.x, 0, p.z - W.eye.z); if (d.length() > W.auto.d) to.copy(d.normalize()); else W.auto = null; } } if (to.lengthSq() > 1) to.normalize(); W.v.lerp(to.multiplyScalar(sp), 1 - Math.exp(-dt * 6)); W.eye.addScaledVector(W.v, dt); W.eye.clamp(ar?.lo || W.lo, ar?.hi || W.hi); if (ar?.ground) W.eye.y = ar.ground; if (ar?.turn) { g.yaw = clamp(g.yaw, -ar.turn, ar.turn); g.pitch = clamp(g.pitch, -ar.tilt, ar.tilt); }
-  const q = 1 - Math.exp(-dt * 18); rig.yaw += (g.yaw - rig.yaw) * q; rig.pitch += (g.pitch - rig.pitch) * q; rig.dist = clamp(near, 2.5, 420); W.bob += dt * W.v.length() * .055; const b = calm ? 0 : Math.sin(W.bob) * Math.min(1.1, W.v.length() * .008) * (ar?.ground ? 1 : clamp(near / 120, 0, 1)), j = W.jolt || 0;
+  const q = 1 - Math.exp(-dt * (W.auto ? 3.2 : 14)); rig.yaw += (g.yaw - rig.yaw) * q; rig.pitch += (g.pitch - rig.pitch) * q; rig.dist = clamp(near, 2.5, 420); W.bob += dt * W.v.length() * .055; const b = calm ? 0 : Math.sin(W.bob) * Math.min(1.1, W.v.length() * .008) * (ar?.ground ? 1 : clamp(near / 120, 0, 1)), j = W.jolt || 0;
   camera.position.copy(W.eye); camera.position.y += b + (Math.random() - .5) * j; camera.position.x += (Math.random() - .5) * j; rig.t.set(W.eye.x - sy * c, W.eye.y + b - Math.sin(rig.pitch), W.eye.z - cy * c); };
 W.lo = V(-520, 6, -150); W.hi = V(520, 380, 430);
-const aimGo = () => { if (MS.lab.aimed) MS.lab.aimed.go(); };
-cv.addEventListener('click', () => { if (!W.on || MS.tour?.on || rig.moved > 6) return; if (document.pointerLockElement === cv) return aimGo(); if (!coarse) try { const p = cv.requestPointerLock(); p?.catch?.(() => {}); } catch {} });
-addEventListener('mousemove', e => { if (!W.on || document.pointerLockElement !== cv) return; rig.G.yaw -= clamp(e.movementX, -200, 200) * .0021; rig.G.pitch = clamp(rig.G.pitch + clamp(e.movementY, -200, 200) * .0019, -1.45, 1.45); });
-document.querySelectorAll('#stick button').forEach(b => { const k = b.dataset.k, on = e => { e.preventDefault(); rig.keys[k] = 1; }, off = () => rig.keys[k] = 0; b.onpointerdown = on; b.onpointerup = b.onpointerleave = b.onpointercancel = off; b.oncontextmenu = e => e.preventDefault(); });
-addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || document.body.classList.contains('titled')) return; const k = e.key.toLowerCase(); if (k === 'shift') rig.keys.shift = 1; if (e.repeat) return; if (k === 'f') fullClick(); else if (k === 'h') $('h-hide').click(); else if (k === 'm') $('h-snd').click(); else if (k === 'v') $('h-walk').click(); else if (k === 'enter' && W.on && !MS.tour.on && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') aimGo(); else if (k === ' ' && !$('ride').hidden && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('r-play').click(); } });
-
-// ---------- compass ----------
-const N = $('compass'), marks = []; H.compass = () => { const L = MS.lab, show = L.root.visible && L.mode !== 'ride' && !L.noTags && innerWidth > 1080 && (W.on || !L.cur); N.hidden = !show; if (!show) return; if (!marks.length) for (const I of L.all) { const d = document.createElement('i'); d.innerHTML = icon(I.id); N.append(d); marks.push([d, L.world(I, I.center)]); }
-  for (const [d, p] of marks) { let a = Math.atan2(camera.position.x - p.x, camera.position.z - p.z) - rig.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const x = -a / 1.25; d.style.opacity = Math.abs(x) > 1 ? 0 : 1 - Math.abs(x) ** 3; d.style.transform = `translateX(${x * 190}px)`; d.classList.toggle('mid', Math.abs(x) < .09); } };
 }
