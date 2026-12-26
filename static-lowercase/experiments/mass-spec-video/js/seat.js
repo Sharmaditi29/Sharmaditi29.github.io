@@ -3,62 +3,28 @@
 const {V, M, G, rig, halo, camera, clamp, mix, ease, calm, std, HUE} = MS.kit, ph = MS.ph, L = MS.lab, R = L.ride, H = MS.hud, T = MS.tour, $ = id => document.getElementById(id);
 const S = MS.seat = {on:false, k:3, order:['orbitrap', 'qtof', 'tripleq', 'iontrap', 'astral'], fov:0, near:.006}, K = .0115;
 
-// ---------- what the guide says, one entry per stretch of the path; {A} is the amino acid you sit on ----------
-const FRONT = [
-  'Next machine, same start. You leave the needle in a charged droplet, and it dries away around you.',
-  'Down the hot metal tube, from the air of the room into the vacuum.',
-  'The ion funnel gathers everyone into the centre while pumps take the air away.',
-  'The path bends, and only charged molecules can follow it. Neutral ones fly straight on and are lost.'];
+// ---------- what the guide says: where we are, then what happens, in everyday words. One entry per stretch of the path ----------
+const HELLO = 'Now we are tiny. You are sitting on a string of beads. It came from a cookie. All around us is a little drop of water. Watch, the water dries away. Pop! Now the string is free. And it is charged up, like a rubbed balloon. So the machine can pull us along. You can touch another bead, to sit there.', AGAIN = 'We are back on our string of beads, in a drop of water. It dries away. And off we go.';
+const TUBE = 'Now we go in, through a thin, hot tube. The little blue things are air. The machine pumps them away.', FUN = 'Now we are in a funnel, just like one in a kitchen. It brings everyone to the middle.', BEND = 'Here comes a bend. The machine can steer us round it, because we are charged up. Everything else hits the wall.', BARS = 'Now we fly between four long metal bars. They sort. Only strings with the right weight can stay. That is us! See the others fall out?', CRACK = 'Now it gets bumpy. This room is full of air, and we bump into it, again and again. Crack! The string breaks in two. Do not worry. You are safe on your piece.';
 const SAY = {
-orbitrap:[
-  'Welcome aboard. You are sitting on {A}, one amino acid in a short chain called a peptide. Touch another one to change your seat. The water around you is a tiny charged droplet, just sprayed from a needle. It dries, it bursts, and your peptide is left bare, with an electric charge. Now it is an ion.',
-  'Now a hot metal tube pulls you in. Behind you is the air of the room. Ahead is vacuum, which means almost no air, so nothing gets in your way. The small blue shapes are air molecules, and there are fewer of them every moment.',
-  'This is the ion funnel. Look at the rings around you. Their voltages flip very fast and push charged molecules away from the walls. So everyone is gathered into the middle, while the air is pumped out.',
-  'The tunnel bends here. You have a charge, so the electric field steers you round the corner. Molecules without a charge fly straight on and hit a wall.',
-  'Four long rods surround you. This is the quadrupole, and it works as a filter. Its electric field pushes and pulls about a million times a second. Your weight fits, so you pass. Watch the others drift out and crash into the metal.',
-  'A quick pass through the C-trap, a small waiting room for ions. You will be back here in a moment.',
-  'Now the collision cell. It is filled with nitrogen gas, and you are moving fast. Each hit shakes the chain a little more. There, it breaks. The front of the chain floats away, and you stay safely on your own piece.',
-  'Back in the C-trap, everything calms down. Thousands of pieces gather in a thin cloud around you, and wait.',
-  'High voltage. Hold on.',
-  'This is the Orbitrap. Below you is a golden spindle, and you are circling around it. At the same time you swing along it, from end to end and back. Light pieces swing faster, heavy pieces swing slower. The outer shell picks up a tiny current every time you pass. From that rhythm alone, a computer works out what your piece weighs.'],
-qtof:[
-  'This is the time-of-flight machine. It weighs molecules by racing them. Once again you leave the spray in a droplet, and it dries away around you.',
-  'The gas is pumped away. The rods around you hold you on the centre line, while the last gas slows you to a gentle drift.',
-  'Here is the quadrupole filter again. Four rods, and a field that lets only one weight through. Look at the others leaving the beam.',
-  'The collision cell. Nitrogen strikes the chain, the energy builds up, and it breaks. You stay on your piece.',
-  'You float slowly into the starting gate. This is the start line of a race.',
-  'And the race is on. Every piece got the same push, so the light ones fly faster and the heavy ones fall behind. You fly up to an electric mirror, which turns you around. You come down, up once more, and reach the detector. The whole flight lasts about sixty millionths of a second. The time you needed tells your weight.'],
-tripleq:[...FRONT.slice(0, 2).map((s, i) => i ? s : 'This is the triple quadrupole. It looks for a single known molecule, and counts it. You leave the needle in a droplet, and it dries away.'), FRONT[2], FRONT[3],
-  'The first filter. It is set to exactly one weight, and that is yours. Everything else hits the rods.',
-  'This cell curves, and it is filled with argon. The hits shake the chain until it breaks. You ride on with your own piece.',
-  'A second filter. It lets just one kind of piece through, and yours is the one it wants. Two filters in a row mean that almost nothing gets here by mistake.',
-  'The detector. Your piece hits metal and knocks out a few electrons. Those knock out more, and more, until there are about a million. The computer counts one.'],
-iontrap:[
-  'This is the ion trap. Here everything happens in one place. As always, you begin in a droplet that dries away around you.',
-  'Hot gas hurries you through a narrow tube. Then a metal cone lets only the centre of the stream pass.',
-  'Eight rods hand you on from one pumping stage to the next. The vacuum gets better all the way.',
-  'The gate closes behind you. You are held here by electric fields alone. Helium gas takes away your speed and calms you down. Then every molecule with a different weight is thrown out.',
-  'Now the trap plays one extra tone, matched to your own rhythm. You swing a little wider each time and hit the helium harder. The chain breaks, and you stay on your piece.',
-  'The voltage rises. The light pieces lose their hold first, then the heavier ones. One after another, they shoot out through a narrow slot to the detector. The moment you leave tells your weight.'],
-astral:['This is the Astral, the fastest reader of them all. You leave the needle in a droplet, and it dries away.', FRONT[1], FRONT[2], FRONT[3],
-  'The filter opens for only a few thousandths of a second. Then it moves on to the next weight. It does this two hundred times a second.',
-  'You wait here for a moment. Meanwhile, in the same machine, an Orbitrap is weighing everybody else.',
-  'Two small rooms, one after the other. In the first, gas breaks the chain. In the second, the pieces calm down. The next group is already arriving behind you.',
-  'A pulse sends you down into the long track.',
-  'This is a race track thirty metres long, folded between two mirrors. Pieces bounce from one to the other about twenty-five times. We have slowed your seat down, so you see only the first few turns. With every pass, the light pieces pull further ahead. One mirror leans very slightly, and that turns everyone gently back towards the detector. In the real machine, all of this takes less than a thousandth of a second.']};
-const C = 'Charge', F1 = 'Sort', B1 = 'Break', W1 = 'Weigh', STEP = {orbitrap:[C, '', '', '', F1, '', B1, '', '', W1], qtof:[C, '', F1, B1, '', W1], tripleq:[C, '', '', '', F1, B1, F1, 'Count'], iontrap:[C, '', '', F1, B1, W1], astral:[C, '', '', '', F1, '', B1, '', W1]}; // the same words as in the adventure
-const END = {orbitrap:'Your peptide was weighed, and you only had to watch.', astral:'You have now travelled through all five machines. They all do the same three things. They give molecules a charge, they sort them, and they weigh them. Thank you for riding along.'};
+orbitrap:['', TUBE, FUN, BEND, BARS, 'Straight on, through a little waiting room.', CRACK, 'Back in the waiting room. Everyone calms down.', 'Ready? Hold on!', 'And this is the scale. We fly around a golden shape, and we swing from end to end. Light pieces swing fast. Heavy pieces swing slowly. The machine watches how fast we swing. And so it knows how heavy we are.'],
+qtof:['', 'Now we go in. Metal bars keep us in the middle, and we slow down.', BARS, CRACK, 'We are at the start of a race. On your marks!', 'Go! Everyone gets the same push. Light pieces fly fast. Heavy pieces are slower. At the top, something you cannot see turns us around. Down we go, then up once more, to the finish. The machine stops the clock. The faster we were, the lighter we are.'],
+tripleq:['', TUBE, FUN, BEND, BARS, 'Now a round bend, full of gas. We bump into it, again and again. Crack! The string breaks. You are safe on your piece.', 'Four more bars. They let only one kind of piece through. And yes, it is ours!', 'This is the finish. Every time a piece lands here, the machine counts. One. Two. Three. That is how it knows how much there was.'],
+iontrap:['', 'Now we go in, through a thin, hot tube.', 'Metal bars guide us along, like the sides of a slide.', 'The door shuts behind us. We are in a cage. You cannot see its walls, because they are made of electricity. Everyone with the wrong weight has to leave.', 'Now the cage shakes us. A little more, and a little more. Crack! The string breaks. You are safe on your piece.', 'Now the cage opens, very slowly. Light pieces slip out first. Heavy ones come later. The machine sees when we leave. And so it knows how heavy we are.'],
+astral:['', TUBE, FUN, BEND, 'Four metal bars. They sort, and they are very fast. Two hundred times in one second!', 'A short wait. The others are being weighed next door.', 'Two little rooms. In the first one, we bump into air. Crack! The string breaks. In the second one, we calm down.', 'Ready? Down we go!', 'This is a very long race track. It is folded up, so it fits in the machine. We bounce from side to side, again and again. Light pieces get ahead. Heavy ones fall behind. We slowed it down, so you can see it. The real race is a hundred times faster than the blink of an eye.']};
+const WAY = ['In a drop of water', 'The way in', 'The funnel', 'The bend'], STEP = {orbitrap:[...WAY, 'The sorting bars', 'The waiting room', 'The bumpy room', 'The waiting room', 'The jump', 'The scale'], qtof:[WAY[0], WAY[1], 'The sorting bars', 'The bumpy room', 'The start line', 'The race'], tripleq:[...WAY, 'The sorting bars', 'The bumpy bend', 'More sorting bars', 'The counter'], iontrap:[WAY[0], WAY[1], 'The slide', 'The cage', 'The shaking', 'The way out'], astral:[...WAY, 'The sorting bars', 'The waiting room', 'The bumpy room', 'The jump', 'The long race']};
+const END = {astral:'That was the last machine. All five do the same thing. They charge it, sort it, and weigh it. Thank you for riding along!'};
 
 // ---------- voice, with the words always on screen ----------
 let turn = 0, shine = 0; S.talk = false;
 const say = async words => { const me = ++turn; globalThis.speechSynthesis?.cancel(); S.talk = true; H.audio.duck?.(true); await new Promise(r => setTimeout(r, 60)); for (const s of words.match(/[^.!?]+[.!?]+/g) || [words]) { if (me !== turn) return false; T.cap(s.trim(), S.title); await T.speak(s.trim()); while (!R.play && !R.done && me === turn) await new Promise(r => setTimeout(r, 120)); } if (me !== turn) return false; S.talk = false; H.audio.duck?.(false); return true; }; S.title = '';
 const hush = () => { turn++; S.talk = false; globalThis.speechSynthesis?.cancel(); H.audio.duck?.(false); };
 const secs = w => (w.match(/[^.!?]+[.!?]+/g) || [w]).reduce((a, s) => a + .75 + s.trim().length * .064, 1.2);
-S.end = id => say(END[id === 'astral' && !S.all ? '' : id] || 'And that is how this machine weighs a molecule.');
+S.end = id => say(id === 'astral' && !S.all ? 'And that is it! Now the machine knows how heavy we are.' : END[id] || 'And that is it! Let us try the next one.');
 
 // ---------- the seat itself ----------
 const world = new THREE.Group(); world.visible = false; L.root.add(world); let pep = null, saddle = null, key = '', hopT = 0; const hop = V();
-const build = () => { const q = MS.pep.seq; if (key === q + S.k) return; if (!pep || !key.startsWith(q)) { if (pep) world.remove(pep); pep = MS.peptide(q, {labels:true}); pep.charge(2); pep.scale.setScalar(K); world.add(pep); } key = q + S.k; if (saddle) saddle.parent?.remove(saddle); saddle = new THREE.Mesh(new THREE.TorusGeometry(4.4, .16, 10, 64).rotateX(Math.PI / 2), M.gold); saddle.position.copy(pep.residues[S.k].at.CA); pep.residues[S.k].add(saddle); };
+const build = () => { const q = MS.pep.seq; if (key === q + S.k) return; if (!pep || !key.startsWith(q)) { if (pep) world.remove(pep); pep = MS.beads(MS.peptide(q), 1.55, true); pep.charge(2); pep.scale.setScalar(K); world.add(pep); } key = q + S.k; if (saddle) saddle.parent?.remove(saddle); pep.beads.forEach((m, i) => m.visible = i !== S.k); saddle = new THREE.Mesh(new THREE.TorusGeometry(4.4, .16, 10, 64).rotateX(Math.PI / 2), M.gold); saddle.position.copy(pep.residues[S.k].at.CA); pep.residues[S.k].add(saddle); };
 S.name = () => ph.NAMES[MS.pep.seq[S.k]]; S.pick = k => { if (k === S.k || sep) return; hop.copy(pep.position); S.k = clamp(k, 0, MS.pep.seq.length - 1); build(); hopT = 1; H.audio.tick(587 + k * 40, .8, .03); };
 
 // water droplet and gas molecules, as many as the pressure around you suggests
@@ -104,6 +70,6 @@ S.step = dt => { // camera
   const l = MS.kit.lamps[0]; l.position.copy(camera.position).addScaledVector(U, .5).addScaledVector(F, -.4); l.intensity = R.seg?.race || R.seg?.part === 'detectors' ? .2 : .55; l.distance = 90; M.gold.emissive.set('#8a5a14'); shine = mix(shine, R.seg?.orbit ? .55 : 0, 1 - Math.exp(-dt * 2)); M.gold.emissiveIntensity = shine; };
 S.enter = () => { if (S.on) return; S.k = clamp(S.k, 0, MS.pep.seq.length - 1); S.on = true; fresh = true; el = az = lookY = lookP = cueY = cueP = sep = glow = 0; build(); world.visible = true; rig.tw = null; rig.G.yaw = rig.G.pitch = gy = gp = 0; rig.fp = S; if (L.pep) L.pep.g.visible = false; };
 S.leave = () => { if (!S.on) return; S.on = false; hush(); M.gold.emissiveIntensity = shine = 0; world.visible = false; rig.fp = null; camera.up.set(0, 1, 0); const r = L.cur ? L.cur.rot : 0; rig.t.copy(world.position); rig.G.t.copy(world.position); rig.dist = rig.G.dist = 5; rig.yaw = rig.G.yaw = r + .4; rig.pitch = rig.G.pitch = .3; if (L.pep) L.pep.g.visible = R.on; R.speed = R.user || 1; document.body.classList.remove('hot'); };
-S.tell = (I, s) => { const st = STEP[I.id][I.path.indexOf(s)]; S.title = st ? `${st}: ${s.name}` : s.name; const w = (SAY[I.id][I.path.indexOf(s)] || s.text).replace('{A}', S.name()); S.need = Math.max(secs(w), s.part === 'mirrors' ? 46 : s.orbit ? 34 : 0); say(w); };
+S.tell = (I, s) => { const n = I.path.indexOf(s); S.title = STEP[I.id][n]; const w = n ? SAY[I.id][n] : S.first ? HELLO : `${T.about[I.id]} ${AGAIN}`; S.need = Math.max(secs(w), s.part === 'mirrors' ? 46 : s.orbit ? 34 : 0); say(w); };
 S.voice = on => { T.voice = on; try { localStorage.setItem('ride-voice', on ? 'on' : 'off'); } catch {} if (!on) globalThis.speechSynthesis?.cancel(); };
 }
