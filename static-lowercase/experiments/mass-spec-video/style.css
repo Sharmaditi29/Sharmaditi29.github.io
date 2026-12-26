@@ -26,6 +26,12 @@ body:not(.titled) #title{opacity:0;visibility:hidden}
 #menu button{display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 18px;border-radius:27px;background:none;text-align:left;font-weight:700}#menu button:hover{background:#ece2cc}
 #menu i{width:50px;height:30px;border-radius:15px;background:#c9bda3;position:relative;transition:background .2s}#menu i::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}#menu [aria-checked=true] i{background:#4f7d57}#menu [aria-checked=true] i::after{transform:translateX(20px)}
 #menu #m-home{justify-content:center;background:var(--leaf);color:var(--ink);margin-top:6px}
+/* the hand that shows where to tap; its ring fills up, and then the story goes on by itself */
+#t-tap{position:fixed;left:0;top:0;z-index:4;width:0;height:0;opacity:0;transition:opacity .35s;pointer-events:none}#t-tap.on{opacity:1}.titled #t-tap{opacity:0}
+#t-tap i{position:absolute;left:-43px;top:-43px;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--sun) calc(var(--u,0)*360deg),rgba(251,245,232,.75) 0);-webkit-mask:radial-gradient(circle,#0000 35px,#000 36px);mask:radial-gradient(circle,#0000 35px,#000 36px);animation:beat 1.4s ease-in-out infinite}
+#t-tap svg{position:absolute;left:-8px;top:0;width:58px;height:58px;fill:var(--linen);stroke:var(--leaf);stroke-width:1.3;filter:drop-shadow(0 4px 8px rgba(20,30,20,.45));animation:poke 1.4s ease-in-out infinite}
+#t-tap b{position:absolute;left:0;top:64px;translate:-50% 0;padding:3px 18px 5px;border-radius:18px;background:var(--linen);color:var(--leaf);font-size:18px;font-weight:800}
+@keyframes beat{50%{transform:scale(1.1)}}@keyframes poke{50%{transform:translate(5px,8px)}}@media(prefers-reduced-motion:reduce){#t-tap *{animation:none}}
 /* the guide's words */
 #cap{position:fixed;left:50%;bottom:max(34px,env(safe-area-inset-bottom));translate:-50% 0;z-index:4;width:max-content;max-width:min(760px,calc(100vw - 32px));padding:15px 32px 17px;border-radius:32px;background:var(--soft);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}#cap.on{opacity:1}.titled #cap{opacity:0}
 #who{display:block;color:var(--sun);font-size:15px;line-height:1.3;font-weight:700}#who:empty{display:none}

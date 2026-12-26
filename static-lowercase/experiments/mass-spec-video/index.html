@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>Ride the ion</title>
-<meta name="description" content="A guided first-person 3D adventure about mass spectrometry, with voice and captions. You begin in a calm wooden studio with plants and a garden outside, pick up a glowing vial, shrink to the size of a molecule and help weigh it. Or touch one of five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid) and ride through it on an amino acid. One Play button; everything else happens by touching things in the scene. Also: mass spec simulator, proteomics game, virtual lab.">
+<meta name="description" content="A guided first-person 3D story about mass spectrometry in everyday words, with voice and captions. At a birthday table, a friend is allergic to peanuts: is there peanut in the cookies? You shrink into a crumb, find its proteins, and follow one of them through the machine to the answer. Afterwards, touch one of five cutaway instruments (triple quadrupole, Orbitrap, time-of-flight, ion trap, Orbitrap-Astral hybrid) and ride through it on an amino acid. One Play button; everything else happens by touching things in the scene. Also: mass spec simulator, proteomics game, virtual lab.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="titled">
-<canvas id="gl" tabindex="-1" aria-label="3D view of the studio. Drag to look around, click things to use them."></canvas>
+<canvas id="gl" tabindex="-1" aria-label="3D scene. Drag to look around, touch things to use them."></canvas>
 <div id="t-fade" aria-hidden="true"></div>
 <div id="t-word" hidden></div>
 <canvas id="t-plot" hidden role="img" aria-label="Signal so far"></canvas>
 <div id="cap"><b id="who"></b><p id="t-say" aria-live="polite"></p><u id="t-prog" hidden><s id="t-bar"></s></u></div>
+<div id="t-tap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M9 11.2V4.6a1.6 1.6 0 0 1 3.2 0v5.1l5 .9c1.5.3 2.5 1.6 2.3 3.1l-.7 4.6c-.2 1.5-1.5 2.6-3 2.6h-3.5c-1 0-1.9-.4-2.6-1.200L5.300 15.900c-.6-.7-.5-1.700.2-2.300.6-.5 1.500-.5 2.100 0L9 14.800z"/></svg><b>Tap</b></div>
 <div id="title">
   <div><h1>Ride the ion</h1>
-  <p id="sub">See how scientists weigh the molecules of life</p></div>
+  <p id="sub">A birthday, a cookie, and a very tiny secret</p></div>
   <button id="play" disabled data-i="play" aria-label="Play"></button>
-  <p id="boot" role="status">Opening the studio…</p>
+  <p id="boot" role="status">Setting the table…</p>
 </div>
 <button id="set" data-i="set" aria-label="Settings" aria-expanded="false" aria-controls="menu" title="Settings"></button>
 <div id="menu" role="dialog" aria-label="Settings" hidden>
@@ -44,6 +45,7 @@ addEventListener('error', e => { const b = document.getElementById('boot'); if (
 <script src="js/molecule.js"></script>
 <script src="js/instruments.js"></script>
 <script src="js/room.js"></script>
+<script src="js/home.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/seat.js"></script>

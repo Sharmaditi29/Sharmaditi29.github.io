@@ -97,7 +97,9 @@ MS.makeRoom = lab => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.CylinderGeometry(1700, 1700, 1500, 64, 1, true), new THREE.MeshBasicMaterial({map:t, side:THREE.BackSide, fog:false})); m.position.set(0, 520, 0); room.add(m); }
 
   b.bake(room); room.children.forEach(m => { if (m.material === M.planks || m.material === M.plaster || m.material === M.paper || m.material === M.beam || m.material === M.deck) m.castShadow = false; });
-  for (const key in bank) { const far = key.endsWith('-'), l = bank[key], m = new THREE.InstancedMesh(SHAPE[key.replace('-', '')], leafMat, l.length), c = new THREE.Color(); l.forEach(([q, col], i) => { m.setMatrixAt(i, q); m.setColorAt(i, c.set(col).multiplyScalar(.82 + .36 * ((i * 7919) % 97) / 97)); }); m.castShadow = !far; m.receiveShadow = !far; m.frustumCulled = false; room.add(m); }
+  flush(room);
   room.userData.tick = t => sway.value = t; return room;
 };
+function flush(room) { for (const key in bank) { const far = key.endsWith('-'), l = bank[key], m = new THREE.InstancedMesh(SHAPE[key.replace('-', '')], leafMat, l.length), c = new THREE.Color(); l.forEach(([q, col], i) => { m.setMatrixAt(i, q); m.setColorAt(i, c.set(col).multiplyScalar(.82 + .36 * ((i * 7919) % 97) / 97)); }); m.castShadow = !far; m.receiveShadow = !far; m.frustumCulled = false; room.add(m); delete bank[key]; } }
+MS.flora = {leaf, flush, rr, pick, wall, GREEN, SOFT, tick:t => sway.value = t};
 }
