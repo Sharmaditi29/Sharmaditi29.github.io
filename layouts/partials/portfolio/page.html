@@ -16,114 +16,119 @@
   <link rel="icon" href="{{ "portfolio/favicon.svg" | relURL }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ "portfolio/site.css" | relURL }}">
   <script src="{{ "portfolio/site.js" | relURL }}" defer></script>
-  <script src="{{ "portfolio/thread.js" | relURL }}" defer></script>
+  <script src="{{ "portfolio/notebook.js" | relURL }}" defer></script>
 </head>
 <body data-theme="paper">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <nav aria-label="Main navigation">
-    <a href="#research">Research</a>
-    <a href="#publications">Papers</a>
-    <a href="#path">Path</a>
-    <a href="#projects">Projects</a>
+    <a href="#home">Cell</a>
+    <a href="#research">Work</a>
+    <a href="#projects">Try it</a>
+    <a href="#toolbox">Toolbox</a>
     <a href="#contact">Contact</a>
   </nav>
   <button id="night" type="button" aria-pressed="false" aria-label="Dark background"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z"/></svg></button>
 </header>
-<canvas id="thread" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1">
-  <section id="home" class="hero" data-shape="name">
-    <div class="text">
+  <section id="home" class="hero" aria-label="Field notes">
+    <div class="hello">
       <h1>Aditi Sharma</h1>
-      <p class="lead">I’m a computational biologist. I build software and machine learning models that make sense of biological data.</p>
-      <p>In German, the idea that holds a story together is its <i lang="de">roter Faden</i>, its red thread. This is mine. Scroll to follow it, or give it a pull.</p>
+      <p>Computational biologist. These are my field notes from inside the cell.</p>
+      <p class="actions"><a class="button" href="{{ "portfolio/documents/Aditi_Sharma_CV.pdf" | relURL }}" download="Aditi_Sharma_CV.pdf">Download CV</a><a href="mailto:aditi.sharma.bioinfo@gmail.com">Email</a><a href="https://scholar.google.com/citations?user=MCiKf4kAAAAJ" target="_blank" rel="noopener">Google Scholar</a><a href="https://github.com/Sharmaditi29">GitHub</a></p>
     </div>
-    <p class="actions"><a class="button" href="{{ "portfolio/documents/Aditi_Sharma_CV.pdf" | relURL }}" download="Aditi_Sharma_CV.pdf">Download CV</a><a href="mailto:aditi.sharma.bioinfo@gmail.com">Email</a><a href="https://scholar.google.com/citations?user=MCiKf4kAAAAJ" target="_blank" rel="noopener">Google Scholar</a><a href="https://github.com/Sharmaditi29">GitHub</a></p>
-  </section>
-
-  <section id="research" data-shape="dna" data-side="right">
-    <div class="text">
-      <h2>Genome assembly starts with DNA in pieces.</h2>
-      <p>No sequencer reads a whole genome in one go. At ICGEB in New Delhi I built a workflow that joins short, accurate reads from Illumina with long reads from Oxford Nanopore into one genome.</p>
+    <div id="plate">
+      <canvas id="sheet" role="img" aria-label="Ink drawing of a cell"></canvas>
+      <button type="button" class="tag" data-place="nucleus" data-at="985 72"><b>Nucleus</b><span>Genomes</span></button>
+      <button type="button" class="tag" data-place="ribosome" data-at="500 138"><b>Ribosomes</b><span>Proteins and RNA</span></button>
+      <button type="button" class="tag" data-place="mitochondrion" data-at="1290 812"><b>Mitochondria</b><span>Machine learning</span></button>
+      <button type="button" class="tag" data-place="golgi" data-at="455 806"><b>Golgi</b><span>Tools and databases</span></button>
+      <button type="button" class="tag" data-place="membrane" data-at="1312 146"><b>Membrane</b><span>About me</span></button>
+      <canvas id="lens" aria-hidden="true"></canvas>
     </div>
-  </section>
-
-  <section id="crosslink" data-shape="crosslink" data-side="left">
-    <div class="text">
-      <h2>Crosslinking shows where RNA holds a protein.</h2>
-      <p>Cells control their genes through proteins that grip RNA and DNA. Fix the two together, measure the pieces in a mass spectrometer, and you can see where they touch.</p>
-      <p>At Thermo Fisher Scientific I brought NuXL, the open-source tool that finds these links, into Proteome Discoverer 3.1.</p>
-    </div>
-  </section>
-
-  <section id="spectrum" data-shape="spectrum" data-side="right">
-    <div class="text">
-      <h2>Proteomics spells a protein by mass.</h2>
-      <p>A mass spectrometer breaks a peptide into fragments and measures their mass-to-charge ratio. When each fragment carries one charge, the gap between neighbouring peaks in a series is the mass of one amino acid, and each amino acid has a letter. Only I and L can’t be told apart, because their masses are identical.</p>
-      <p>I’ve used neural networks in both directions: predicting spectra from sequences at the Technical University of Munich, and reading sequences from spectra at ICGEB.</p>
-      <p class="try"><label for="peptide">Your name as a peptide</label><input id="peptide" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Aditi Sharma" aria-describedby="peptide-note"></p>
-      <p class="quiet" id="peptide-note" role="status">Gaps are to scale. Peak heights are only for show.</p>
-    </div>
-  </section>
-
-  <section id="sweetness" data-shape="molecule" data-side="left">
-    <div class="text">
-      <h2>Machine learning can predict sweetness.</h2>
-      <p>This is saccharin, a sweetener with almost no calories. For my master’s thesis at IIIT-Delhi I worked on models that predict how sweet a molecule is from its structure alone.</p>
-      <p><a href="https://cosylab.iiitd.edu.in/sweetpred" target="_blank" rel="noopener">Try the sweetness predictor</a></p>
+    <p id="caption" role="status">Move the lens over the drawing. Five travel sketches only show under the glass.</p>
+    <ul class="key">
+      <li><button type="button" data-place="nucleus"><b>Nucleus</b><span>Genomes</span></button></li>
+      <li><button type="button" data-place="ribosome"><b>Ribosomes</b><span>Proteins and RNA</span></button></li>
+      <li><button type="button" data-place="mitochondrion"><b>Mitochondria</b><span>Machine learning</span></button></li>
+      <li><button type="button" data-place="golgi"><b>Golgi</b><span>Tools and databases</span></button></li>
+      <li><button type="button" data-place="membrane"><b>Membrane</b><span>About me</span></button></li>
+    </ul>
+    <aside id="panel" role="dialog" aria-label="Notes" hidden>
+      <button type="button" id="leave" aria-label="Close the notes"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <div id="inside"></div>
+      <button type="button" id="next"></button>
+    </aside>
+    <div hidden>
+      <div data-room="membrane"><h2 tabindex="-1">The membrane</h2><p class="fact">The edge of the cell, where it meets the world outside.</p><p>I’m Aditi. I studied bioinformatics and computational biology in India, then came to Germany to work on proteins that hold on to RNA and DNA.</p><p>I build software and machine learning models that make sense of biological data.</p><p><a class="button" href="{{ "portfolio/documents/Aditi_Sharma_CV.pdf" | relURL }}" download="Aditi_Sharma_CV.pdf">Download CV</a></p></div>
+      <div data-room="nucleus"><h2 tabindex="-1">The nucleus</h2><p class="fact">Where a cell keeps its DNA.</p><p>My notes on genomes and gene activity belong here.</p><ol></ol></div>
+      <div data-room="ribosome"><h2 tabindex="-1">The ribosomes</h2><p class="fact">The small dots that read RNA and build proteins from it.</p><p>RNA meets protein here. Most of my work in Germany was about finding exactly where the two touch.</p><ol></ol></div>
+      <div data-room="mitochondrion"><h2 tabindex="-1">The mitochondria</h2><p class="fact">Where fuel is turned into energy a cell can use.</p><p>I turn data into predictions, so my machine learning work lives here.</p><ol></ol></div>
+      <div data-room="golgi"><h2 tabindex="-1">The Golgi</h2><p class="fact">Where proteins are sorted, labelled and sent on.</p><p>These two publications sort and label biology’s tools and databases.</p><ol></ol><p><a href="#toolbox">See the tools I use</a></p></div>
     </div>
   </section>
 
-  <section id="publications" data-shape="books" data-side="right">
-    <div class="text">
-      <h2>Publications</h2>
-      <ul class="pubs">
-        <li><h3><a href="https://doi.org/10.1016/j.compbiomed.2022.106441" target="_blank" rel="noopener">Machine Learning Models to Predict Sweetness of Molecules</a></h3><p>We collected 671 molecules with measured sweetness and trained models to predict it.</p><p class="quiet">Computers in Biology and Medicine, 2023</p></li>
-        <li><h3><a href="https://doi.org/10.1002/9781119681984.ch8" target="_blank" rel="noopener">Nature-Inspired Computation in Data Mining</a></h3><p>A guide to algorithms that borrow ideas from nature to find patterns in large datasets.</p><p class="quiet">Book chapter, Wiley, 2021</p></li>
-        <li><h3><a href="https://doi.org/10.1101/2020.01.21.855627" target="_blank" rel="noopener">A Repository of Web-Based Bioinformatics Resources Developed in India</a></h3><p>A searchable catalogue of 543 free tools and databases built by researchers in India.</p><p class="quiet">Preprint, bioRxiv, 2020</p></li>
-        <li><h3><a href="https://core.ac.uk/reader/304928960" target="_blank" rel="noopener">Meta-Analysis of Brain and Central Nervous System Microarray Datasets</a></h3><p>A combined analysis of gene expression datasets from the brain and central nervous system.</p><p class="quiet">International Journal for Computational Biology, 2018</p></li>
-        <li><h3><a href="https://doi.org/10.4018/978-1-5225-1871-6.ch004" target="_blank" rel="noopener">Bioinformatics Database Resources</a></h3><p>An introduction to the most used biological databases, for people new to the field.</p><p class="quiet">Book chapter, IGI Global, 2017</p></li>
-      </ul>
-      <p><a href="https://scholar.google.com/citations?user=MCiKf4kAAAAJ" target="_blank" rel="noopener">All papers and co-authors on Google Scholar</a></p>
+  <section id="research" class="wide">
+    <div class="opener">
+      <h2>The route so far</h2>
+      <p>From the Himalayan foothills to the North German plain. Heights are approximate, and the hills in between are invented. Choose a stop to see what I did there.</p>
+    </div>
+    <svg id="route" role="group" aria-label="Places I studied and worked"></svg>
+    <div class="picks" role="group" aria-label="Filter by topic"><button type="button" data-pick="all" aria-pressed="true">Everything</button><button type="button" data-pick="genomics" aria-pressed="false">Genomics</button><button type="button" data-pick="proteomics" aria-pressed="false">Proteomics</button><button type="button" data-pick="learning" aria-pressed="false">Machine learning</button><button type="button" data-pick="tools" aria-pressed="false">Tools and databases</button><button type="button" data-pick="papers" aria-pressed="false">Papers</button></div>
+    <p id="count" role="status"></p>
+    <ol class="work">
+      <li data-stop="bremen" data-place="ribosome" data-kind="work" data-topics="tools proteomics"><p class="when">2021–2024</p><div><h3>Thermo Fisher Scientific</h3><p class="role">Researcher, Bremen</p><p>Brought NuXL, the open-source tool that finds RNA and DNA crosslinked to peptides, into Proteome Discoverer 3.1 using C#. Supported by a Marie Skłodowska-Curie fellowship.</p><p class="tags">Tools and databases, proteomics</p></div></li>
+      <li data-stop="munich" data-place="mitochondrion" data-kind="work" data-topics="learning proteomics"><p class="when">2021–2023</p><div><h3>Technical University of Munich</h3><p class="role">PhD student, Munich</p><p>Adapted the Prosit neural network for spectrum prediction, and curated the nucleic acid–peptide crosslink datasets behind it.</p><p class="tags">Machine learning, proteomics</p></div></li>
+      <li data-place="ribosome" data-kind="talk" data-topics="proteomics tools"><p class="when">2023</p><div><h3>An end-to-end workflow for nucleic acid crosslinking data</h3><p class="role">Poster, Academic Mindtrek, Finland</p><p class="tags">Proteomics, tools and databases</p></div></li>
+      <li data-place="mitochondrion" data-kind="paper" data-topics="learning"><p class="when">2023</p><div><h3><a href="https://doi.org/10.1016/j.compbiomed.2022.106441" target="_blank" rel="noopener">Machine Learning Models to Predict Sweetness of Molecules</a></h3><p class="role">Paper, Computers in Biology and Medicine</p><p>671 molecules with measured sweetness, and models that predict it from structure. The best reached a correlation of 0.94.</p><p class="tags">Machine learning</p></div></li>
+      <li data-stop="tuebingen" data-place="ribosome" data-kind="work" data-topics="tools proteomics"><p class="when">2022</p><div><h3>University of Tübingen</h3><p class="role">Visiting doctoral researcher</p><p>Integrated and tested an updated version of OpenNuXL.</p><p class="tags">Tools and databases, proteomics</p></div></li>
+      <li data-place="ribosome" data-kind="talk" data-topics="proteomics tools"><p class="when">2022</p><div><h3>A Protein–Nucleic Acid Cross‑Linking Node for Proteome Discoverer</h3><p class="role">Poster, European Proteomics Association</p><p class="tags">Proteomics, tools and databases</p></div></li>
+      <li data-place="mitochondrion" data-kind="paper" data-topics="learning"><p class="when">2021</p><div><h3><a href="https://doi.org/10.1002/9781119681984.ch8" target="_blank" rel="noopener">Nature-Inspired Computation in Data Mining</a></h3><p class="role">Book chapter, Wiley</p><p>A guide to algorithms that borrow ideas from nature.</p><p class="tags">Machine learning</p></div></li>
+      <li data-stop="delhi" data-place="nucleus" data-kind="work" data-topics="genomics proteomics learning"><p class="when">2020–2021</p><div><h3>ICGEB</h3><p class="role">Junior researcher, New Delhi</p><p>Built a hybrid genome assembly workflow from short Illumina and long Nanopore reads. Used CNN–LSTM models to read peptide sequences from spectra.</p><p class="tags">Genomics, proteomics, machine learning</p></div></li>
+      <li data-place="golgi" data-kind="paper" data-topics="tools"><p class="when">2020</p><div><h3><a href="https://doi.org/10.1101/2020.01.21.855627" target="_blank" rel="noopener">A Repository of Web-Based Bioinformatics Resources Developed in India</a></h3><p class="role">Preprint, bioRxiv</p><p>A searchable catalogue of 543 free tools and databases.</p><p class="tags">Tools and databases</p></div></li>
+      <li data-stop="delhi" data-place="mitochondrion" data-kind="study" data-topics="learning"><p class="when">2017–2019</p><div><h3>M.Tech. in Computational Biology</h3><p class="role">IIIT-Delhi, New Delhi</p><p>Thesis on predicting sweetness with machine learning. Teaching assistant throughout.</p><p class="tags">Machine learning</p></div></li>
+      <li data-place="nucleus" data-kind="paper" data-topics="genomics"><p class="when">2018</p><div><h3><a href="https://core.ac.uk/reader/304928960" target="_blank" rel="noopener">Meta-Analysis of Brain and Central Nervous System Microarray Datasets</a></h3><p class="role">Paper, International Journal for Computational Biology</p><p>A combined analysis of gene expression datasets.</p><p class="tags">Genomics</p></div></li>
+      <li data-place="golgi" data-kind="paper" data-topics="tools"><p class="when">2017</p><div><h3><a href="https://doi.org/10.4018/978-1-5225-1871-6.ch004" target="_blank" rel="noopener">Bioinformatics Database Resources</a></h3><p class="role">Book chapter, IGI Global</p><p>An introduction to the most used biological databases.</p><p class="tags">Tools and databases</p></div></li>
+      <li data-stop="noida" data-place="nucleus" data-kind="study" data-topics="genomics"><p class="when">2016–2017</p><div><h3>Helix BioGenesis and DNA Xperts</h3><p class="role">Trainee, Noida</p><p>Built RNA-seq workflows and gained wet-lab experience.</p><p class="tags">Genomics</p></div></li>
+      <li data-stop="solan" data-place="nucleus" data-kind="study" data-topics="genomics"><p class="when">2012–2016</p><div><h3>B.Tech. in Bioinformatics</h3><p class="role">Jaypee University of Information Technology, Solan</p><p>Thesis on brain and CNS cancer microarray data.</p><p class="tags">Genomics</p></div></li>
+    </ol>
+  </section>
+
+  <section id="projects" class="wide">
+    <div class="opener"><h2>Try it yourself</h2></div>
+    <div class="toy">
+      <div>
+        <h3>What would your name look like in a mass spectrometer?</h3>
+        <p class="try"><label for="peptide">Type a name</label><input id="peptide" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Aditi Sharma" aria-describedby="peptide-note"></p>
+        <p class="role" id="peptide-note" role="status">Gaps are to scale. Peak heights are only for show.</p>
+      </div>
+      <p>A mass spectrometer breaks a peptide into fragments and measures their mass-to-charge ratio. With one charge each, the gap between neighbouring peaks is the mass of one amino acid, so you can read the letters off the gaps.</p>
+    </div>
+    <svg id="spectrum" aria-hidden="true"></svg>
+    <div class="pair">
+      <a href="{{ "experiments/mass-spec-video/" | relURL }}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24h9c4 0 5-5 10-5s6 5 10 5h9M14 24c4 0 5 5 10 5s6-5 10-5"/><ellipse cx="24" cy="24" rx="7" ry="17"/><circle cx="29" cy="12" r="3"/></svg><span><b>Ride the ion</b>Travel through a mass spectrometer in 3D.</span></a>
+      <a href="{{ "experiments/shimla/" | relURL }}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 38L17 17l6 9 6-12 15 24ZM12 25l4 3 3-4M26 21l3 3 4-3M8 43h32"/></svg><span><b>Shimla, the Mall Road</b>Explore a Himalayan hill town in a 3D game.</span></a>
+      <a href="https://fuenf-minuten-deutsch.sharmaditi291.chatgpt.site" target="_blank" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 10h27v23H14zM14 16H7v23h27v-6M21 27l6.5-12 6.5 12M23.5 23h8"/></svg><span><b>Fünf Minuten Deutsch</b>Learn German words with picture flashcards.</span></a>
     </div>
   </section>
 
-  <section id="path" data-shape="journey" data-side="left">
-    <div class="text">
-      <h2>Experience and education</h2>
-      <ol class="jobs">
-        <li><h3>Thermo Fisher Scientific, Bremen</h3><p>Researcher and Marie Skłodowska-Curie fellow</p><p class="quiet">2021–2024</p></li>
-        <li><h3>Technical University of Munich</h3><p>PhD student</p><p class="quiet">2021–2023</p></li>
-        <li><h3>ICGEB, New Delhi</h3><p>Junior researcher</p><p class="quiet">2020–2021</p></li>
-        <li><h3>IIIT-Delhi, New Delhi</h3><p>M.Tech. in Computational Biology</p><p class="quiet">2017–2019</p></li>
-        <li><h3>Jaypee University of Information Technology, Solan</h3><p>B.Tech. in Bioinformatics</p><p class="quiet">2012–2016</p></li>
-      </ol>
-      <p><b>I work with</b> Python, PyTorch, scikit-learn, C#, R, Git, Docker, Linux and Slurm, and with Proteome Discoverer, NuXL and Xcalibur.</p>
-    </div>
+  <section id="toolbox" class="wide">
+    <div class="opener"><h2>Toolbox</h2></div>
+    <dl>
+      <div><dt>Programming</dt><dd>Python, PyTorch, scikit-learn, matplotlib, C#, R, Git</dd></div>
+      <div><dt>Mass spectrometry</dt><dd>Proteome Discoverer 3.1, NuXL, Xcalibur</dd></div>
+      <div><dt>Computing</dt><dd>Linux, Docker, Slurm, HPC, standard NGS tools</dd></div>
+      <div><dt>Fellowships</dt><dd>Marie Skłodowska-Curie Actions 2021, Government of India M.Tech. 2017, Bioinformatics Training 2016</dd></div>
+    </dl>
   </section>
 
-  <section id="projects" data-shape="orbit" data-side="right">
-    <div class="text">
-      <h2>Projects, just for fun</h2>
-      <p>This is how an ion moves inside an Orbitrap, circling a metal spindle while it swings from end to end. How fast it swings depends on its mass-to-charge ratio, and that is what the instrument measures.</p>
-      <h3><a href="{{ "experiments/mass-spec-video/" | relURL }}">Ride the ion</a></h3>
-      <p>A 3D virtual lab that takes you through a mass spectrometer.</p>
-      <h3><a href="{{ "experiments/shimla/" | relURL }}">Shimla, the Mall Road</a></h3>
-      <p>A 3D game set on Shimla’s Mall Road, where you can play as a visitor, a superhero, an apple or a momo.</p>
-      <h3><a href="https://fuenf-minuten-deutsch.sharmaditi291.chatgpt.site" target="_blank" rel="noopener">Fünf Minuten Deutsch</a></h3>
-      <p>Picture flashcards for five minutes of German a day.</p>
-    </div>
-  </section>
-
-  <section id="contact" data-shape="plane" data-side="left">
-    <div class="text">
-      <h2>Get in touch</h2>
-      <p>Questions about my work, or an idea to work on together? I’d be glad to hear from you.</p>
+  <section id="contact">
+    <div class="wide">
+      <h2>Thanks for stopping by. Have a question, or an idea to work on together?</h2>
       <p class="mail"><a href="mailto:aditi.sharma.bioinfo@gmail.com">aditi.sharma.bioinfo<wbr>@gmail.com</a></p>
       <p class="actions"><a href="{{ "portfolio/documents/Aditi_Sharma_CV.pdf" | relURL }}" download="Aditi_Sharma_CV.pdf">CV (PDF)</a><a href="https://scholar.google.com/citations?user=MCiKf4kAAAAJ" target="_blank" rel="noopener">Google Scholar</a><a href="https://github.com/Sharmaditi29">GitHub</a></p>
     </div>
   </section>
-
 </main>
 </body>
 </html>
